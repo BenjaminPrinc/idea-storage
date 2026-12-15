@@ -19,6 +19,27 @@ function targetValue(idea: Idea, target: string): string {
   return JSON.stringify(value ?? null);
 }
 
+const FIELDS = ["title", "pitch", "tags", "rating", "status"] as const;
+type Field = (typeof FIELDS)[number];
+const isField = (t: string): t is Field => (FIELDS as readonly string[]).includes(t);
+
+/** Copies the given targets from `from` onto `base`. */
+function applyTargets(base: Idea, from: Idea, targets: string[]): Idea {
+  let next = base;
+  for (const t of targets) {
+    if (isField(t)) {
+      next = { ...next, [t]: from[t] };
+    } else if (from.sections.some((s) => s.key === t) && next.sections.some((s) => s.key === t)) {
+      const section = from.sections.find((s) => s.key === t)!;
+      next = { ...next, sections: next.sections.map((s) => (s.key === t ? section : s)) };
+    } else {
+      // Unknown target (e.g. a future section add/remove): take the whole draft.
+      return { ...from, revision: base.revision, updatedAt: base.updatedAt, history: base.history };
+    }
+  }
+  return next;
+}
+
 /**
  * Local working copy of one idea.
  *
@@ -62,26 +83,42 @@ export function useIdeaDraft(id: string, author: Author) {
     }
   }, [stored]);
 
-  const runFlush = useCallback(async (): Promise<Idea | null> => {
+  const scheduleIdle = () => {
     window.clearTimeout(timer.current);
-    const snapshot = draftRef.current;
-    if (!snapshot) return null;
-    if (pending.current.size === 0) return snapshot;
+    timer.current = window.setTimeout(() => void flush(), IDLE_MS);
+  };
 
-    // Skip targets that ended up unchanged, e.g. an entry added and removed again.
+  /** Commits the given targets (captured when the save was triggered). */
+  const runFlush = useCallback(async (targets: string[]): Promise<Idea | null> => {
+    const snapshot = draftRef.current;
     const saved = savedRef.current;
-    const batch = [...pending.current].filter(
-      ([target]) => !saved || targetValue(saved, target) !== targetValue(snapshot, target),
-    );
-    pending.current.clear();
+    if (!snapshot || !saved) return null;
+
+    // Only targets that are still pending; skip those that ended up unchanged,
+    // e.g. an entry added and removed again.
+    const batch: [string, HistoryAction][] = [];
+    for (const target of targets) {
+      const action = pending.current.get(target);
+      if (!action) continue;
+      pending.current.delete(target);
+      if (targetValue(saved, target) !== targetValue(snapshot, target))
+        batch.push([target, action]);
+    }
     if (batch.length === 0) {
-      setSaveState({ kind: "saved" });
-      return saved ?? snapshot;
+      setSaveState({ kind: pending.current.size > 0 ? "pending" : "saved" });
+      return saved;
     }
     saving.current = true;
     setSaveState({ kind: "saving" });
 
-    let committed = snapshot;
+    // Start from the saved version and take over only the batched targets, so
+    // a change that arrives in the same event (e.g. leaving the pitch by
+    // clicking a slider) stays pending and gets its own, later commit.
+    let committed = applyTargets(
+      saved,
+      snapshot,
+      batch.map(([t]) => t),
+    );
     for (const [target, action] of batch) {
       committed = commit(committed, authorRef.current, action, target);
     }
@@ -96,28 +133,38 @@ export function useIdeaDraft(id: string, author: Author) {
       return null;
     }
 
-    // Keep edits made while saving, but take the new revision and history.
+    // Keep all draft edits, but take the new revision and history.
     const latest = draftRef.current ?? snapshot;
-    const merged =
-      latest === snapshot
-        ? result.idea
-        : {
-            ...latest,
-            revision: result.idea.revision,
-            updatedAt: result.idea.updatedAt,
-            history: result.idea.history,
-          };
     savedRef.current = result.idea;
-    setBoth(merged);
-    setSaveState({ kind: pending.current.size > 0 ? "pending" : "saved" });
+    setBoth({
+      ...latest,
+      revision: result.idea.revision,
+      updatedAt: result.idea.updatedAt,
+      history: result.idea.history,
+    });
+    if (pending.current.size > 0) {
+      setSaveState({ kind: "pending" });
+      scheduleIdle();
+    } else {
+      setSaveState({ kind: "saved" });
+    }
     return result.idea;
   }, []);
 
-  /** Saves pending changes; resolves to the saved idea or null on error. */
-  const flush = useCallback((): Promise<Idea | null> => {
-    chain.current = chain.current.then(runFlush, runFlush);
-    return chain.current;
-  }, [runFlush]);
+  /**
+   * Saves what is pending right now, or only the given targets (e.g. the
+   * section focus just left). Resolves to the saved idea or null on error.
+   */
+  const flush = useCallback(
+    (only?: string[]): Promise<Idea | null> => {
+      const targets = only ?? [...pending.current.keys()];
+      if (!only) window.clearTimeout(timer.current);
+      const run = () => runFlush(targets);
+      chain.current = chain.current.then(run, run);
+      return chain.current;
+    },
+    [runFlush],
+  );
 
   const update = useCallback(
     (target: string, action: HistoryAction, recipe: Recipe, opts?: { immediate?: boolean }) => {
@@ -126,9 +173,8 @@ export function useIdeaDraft(id: string, author: Author) {
       setBoth(recipe(cur));
       if (!pending.current.has(target)) pending.current.set(target, action);
       setSaveState({ kind: "pending" });
-      window.clearTimeout(timer.current);
-      if (opts?.immediate) void flush();
-      else timer.current = window.setTimeout(() => void flush(), IDLE_MS);
+      if (opts?.immediate) void flush([target]);
+      else scheduleIdle();
     },
     [flush],
   );

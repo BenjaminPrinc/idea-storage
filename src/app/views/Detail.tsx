@@ -17,7 +17,8 @@ import {
   STATUS_ORDER,
   describeHistory,
   formatScore,
-  historyDate,
+  groupHistory,
+  historyRange,
 } from "../format";
 import { downloadIdea, ideaFileName } from "../importExport";
 import { navigate } from "../router";
@@ -83,7 +84,7 @@ export function Detail({ id, author }: Props) {
         <TitleInput
           title={draft.title}
           onChange={(title) => setField("title", (i) => ({ ...i, title }))}
-          onLeave={flush}
+          onLeave={() => flush(["title"])}
         />
         <label className="status-select">
           <span className="muted small desktop-only">Status</span>
@@ -117,7 +118,7 @@ export function Detail({ id, author }: Props) {
             title="Pitch"
             hint="Die Idee in ein bis zwei Sätzen."
             empty={!draft.pitch.trim()}
-            onLeave={flush}
+            onLeave={() => flush(["pitch", "tags"])}
           >
             <textarea
               className="textarea"
@@ -143,7 +144,7 @@ export function Detail({ id, author }: Props) {
               title={section.title}
               hint={section.hint}
               empty={!isSectionFilled(section)}
-              onLeave={flush}
+              onLeave={() => flush([section.key])}
             >
               <SectionEditor
                 section={section}
@@ -164,7 +165,7 @@ export function Detail({ id, author }: Props) {
         <aside className="detail-aside">
           <RatingCard
             rating={draft.rating}
-            onLeave={flush}
+            onLeave={() => flush(["rating"])}
             onChange={(rating) => setField("rating", (i) => ({ ...i, rating }))}
           />
           <section className="card aside-card">
@@ -389,7 +390,6 @@ function RatingCard({
             step={1}
             value={values[f.key]}
             onChange={(e) => onChange({ ...values, [f.key]: Number(e.target.value) })}
-            onPointerUp={onLeave}
           />
         </label>
       ))}
@@ -415,8 +415,8 @@ function RatingCard({
 
 function HistoryCard({ idea }: { idea: Idea }) {
   const [all, setAll] = useState(false);
-  const entries = [...idea.history].sort((a, b) => b.revision - a.revision);
-  const shown = all ? entries : entries.slice(0, 5);
+  const groups = groupHistory(idea.history);
+  const shown = all ? groups : groups.slice(0, 5);
   return (
     <section className="card aside-card">
       <div className="aside-head">
@@ -424,23 +424,27 @@ function HistoryCard({ idea }: { idea: Idea }) {
         <span className="muted small">Version {idea.revision}</span>
       </div>
       <ol className="history">
-        {shown.map((h) => (
-          <li key={h.id}>
-            <span className="avatar" aria-hidden="true">
-              {h.author.name.charAt(0).toLocaleUpperCase("de")}
-            </span>
-            <span className="history-text">
-              <strong>{h.author.name}</strong> {describeHistory(h, idea)}
-              {h.summary && <span className="muted"> · {h.summary}</span>}
-              <br />
-              <span className="muted small">{historyDate(h.at)}</span>
-            </span>
-          </li>
-        ))}
+        {shown.map(({ latest, oldest, entries }) => {
+          const summaries = [...new Set(entries.map((e) => e.summary).filter(Boolean))];
+          return (
+            <li key={latest.id}>
+              <span className="avatar" aria-hidden="true">
+                {latest.author.name.charAt(0).toLocaleUpperCase("de")}
+              </span>
+              <span className="history-text">
+                <strong>{latest.author.name}</strong> {describeHistory(latest, idea)}
+                {entries.length > 1 && <span className="muted"> ({entries.length}×)</span>}
+                {summaries.length > 0 && <span className="muted"> · {summaries.join(" · ")}</span>}
+                <br />
+                <span className="muted small">{historyRange(oldest.at, latest.at)}</span>
+              </span>
+            </li>
+          );
+        })}
       </ol>
-      {entries.length > 5 && (
+      {groups.length > 5 && (
         <button className="link-btn" style={{ padding: "10px 0 0" }} onClick={() => setAll(!all)}>
-          {all ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`}
+          {all ? "Weniger anzeigen" : `Alle ${groups.length} anzeigen`}
         </button>
       )}
     </section>

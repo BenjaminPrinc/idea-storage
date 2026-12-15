@@ -65,6 +65,55 @@ export function historyDate(iso: string, now = new Date()): string {
   return `${day}, ${timeFmt.format(d)}`;
 }
 
+/** "heute, 14:02–14:31" within one day, otherwise "gestern, 18:00 bis heute, 09:15". */
+export function historyRange(fromIso: string, toIso: string, now = new Date()): string {
+  const from = new Date(fromIso);
+  const to = new Date(toIso);
+  if (from.getTime() === to.getTime()) return historyDate(toIso, now);
+  if (startOfDay(from) === startOfDay(to)) {
+    return `${historyDate(fromIso, now)}–${timeFmt.format(to)}`;
+  }
+  return `${historyDate(fromIso, now)} bis ${historyDate(toIso, now)}`;
+}
+
+/** Consecutive entries within this gap are shown as one line. */
+const GROUP_GAP_MS = 60 * 60 * 1000;
+
+export interface HistoryGroup {
+  /** Newest first. */
+  entries: HistoryEntry[];
+  latest: HistoryEntry;
+  oldest: HistoryEntry;
+}
+
+/**
+ * Display only: folds consecutive entries by the same author, with the same
+ * action and target, into one line. The stored history is never changed,
+ * because its entry ids are what import uses to detect diverged copies.
+ */
+export function groupHistory(history: HistoryEntry[]): HistoryGroup[] {
+  const sorted = [...history].sort((a, b) => b.revision - a.revision);
+  const groups: HistoryGroup[] = [];
+  for (const entry of sorted) {
+    const g = groups.at(-1);
+    const fits =
+      g &&
+      entry.action !== "created" &&
+      entry.action !== "imported" &&
+      entry.action === g.oldest.action &&
+      entry.target === g.oldest.target &&
+      entry.author.id === g.oldest.author.id &&
+      Date.parse(g.oldest.at) - Date.parse(entry.at) <= GROUP_GAP_MS;
+    if (fits) {
+      g.entries.push(entry);
+      g.oldest = entry;
+    } else {
+      groups.push({ entries: [entry], latest: entry, oldest: entry });
+    }
+  }
+  return groups;
+}
+
 export function lastEntry(idea: Idea): HistoryEntry {
   return idea.history.reduce((a, b) => (b.revision > a.revision ? b : a));
 }

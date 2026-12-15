@@ -18,9 +18,13 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
   never restructured. App code lives in `src/app/`.
 - **Every change goes through `commit()`** and then `saveIdea()` in `src/app/db.ts`, which
   validates with `Idea.safeParse` before writing. Never `db.ideas.put` directly.
-- **Edits are batched** in `src/app/useIdeaDraft.ts`: one commit per changed target when
-  focus leaves a section, after idle time, on unmount and page hide. Do not commit per
-  keystroke (`LIMITS.history` is 2 000).
+- **Edits are batched** in `src/app/useIdeaDraft.ts`: leaving an area (title, pitch card, a
+  section, the rating card) commits only that area's targets; everything else is saved
+  after idle time, on unmount, page hide and export. Do not commit per keystroke
+  (`LIMITS.history` is 2 000).
+- **Never rewrite or merge stored history entries.** Their ids are how import detects
+  diverged copies. Similar consecutive entries are only grouped in the display
+  (`groupHistory` in `src/app/format.ts`).
 - **Import:** `new` and `incoming-newer` ideas are stored exactly as received. Adding a
   local history entry there would make the sender's next version look `diverged`. Only a
   "keep both" copy gets a new id and an `imported` entry.
