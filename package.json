@@ -1,27 +1,40 @@
 {
-  "name": "ideenbank-model",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
-  "directories": {
-    "doc": "docs",
-    "example": "examples"
+  "name": "ideenbank",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Local-first PWA to collect and assess business ideas",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22"
   },
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "npm run typecheck && vite build",
+    "preview": "vite preview",
     "check": "tsx scripts/check.ts",
-    "typecheck": "tsc -p ."
+    "typecheck": "tsc -b",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "generate-pwa-assets": "pwa-assets-generator"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
+    "dexie": "^4.4.7",
+    "dexie-react-hooks": "^4.4.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "@vite-pwa/assets-generator": "^2.0.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "prettier": "^3.10.3",
     "tsx": "^4.23.16",
-    "typescript": "^7.0.2"
-  },
-  "type": "module"
+    "typescript": "^7.0.2",
+    "vite": "^8.4.4",
+    "vite-plugin-pwa": "^2.0.0"
+  }
 }
