@@ -142,6 +142,7 @@ export async function applyImport(
   for (const item of items) {
     const title = item.incoming.title;
     let toSave: Idea | null = null;
+    let overwrite = false;
     let message = "";
     switch (item.decision) {
       case "new":
@@ -156,6 +157,7 @@ export async function applyImport(
         const choice = choices.get(item.incoming.id) ?? "keep-both";
         if (choice === "take-incoming") {
           toSave = item.incoming;
+          overwrite = true;
           message = "Durch importierte Version ersetzt";
         } else if (choice === "keep-both") {
           toSave = copyOf(item.incoming, author);
@@ -172,10 +174,16 @@ export async function applyImport(
       outcomes.push({ title, ok: true, message });
       continue;
     }
-    const result = await saveIdea(toSave);
-    outcomes.push(
-      result.ok ? { title, ok: true, message } : { title, ok: false, message: result.message },
-    );
+    const result = await saveIdea(toSave, { overwrite });
+    if (result.ok) outcomes.push({ title, ok: true, message });
+    else if (result.conflict) {
+      outcomes.push({
+        title,
+        ok: false,
+        message:
+          "Wurde während des Imports lokal geändert, nicht übernommen. Bitte erneut importieren.",
+      });
+    } else outcomes.push({ title, ok: false, message: result.message });
   }
   return outcomes;
 }

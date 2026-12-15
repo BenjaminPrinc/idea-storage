@@ -1,4 +1,5 @@
 import Dexie, { type EntityTable } from "dexie";
+import { compareForImport } from "../model/logic";
 import { Idea, type Idea as IdeaType } from "../model/schema";
 
 interface Setting {
@@ -21,19 +22,41 @@ class IdeenbankDB extends Dexie {
 
 export const db = new IdeenbankDB();
 
-export type SaveResult = { ok: true; idea: IdeaType } | { ok: false; message: string };
+export type SaveResult =
+  { ok: true; idea: IdeaType } | { ok: false; message: string; conflict?: boolean };
 
 /**
- * The only write path for ideas. Validates against the schema, because
- * commit() itself checks nothing (e.g. an empty title would slip through).
+ * The only write path for ideas.
+ *
+ * - Validates against the schema, because commit() itself checks nothing
+ *   (e.g. an empty title would slip through).
+ * - Refuses to drop history: the stored version must be contained in the new
+ *   one (same rule as compareForImport). This catches a stale draft or import
+ *   plan, e.g. a second tab or an edit saved while the import dialog was open.
+ *   Only an explicit "take the imported version" passes `overwrite`.
  */
-export async function saveIdea(idea: IdeaType): Promise<SaveResult> {
+export async function saveIdea(
+  idea: IdeaType,
+  opts?: { overwrite?: boolean },
+): Promise<SaveResult> {
   const result = Idea.safeParse(idea);
   if (!result.success) {
     return { ok: false, message: describeIssue(result.error.issues[0]) };
   }
-  await db.ideas.put(result.data);
-  return { ok: true, idea: result.data };
+  const data = result.data;
+  return db.transaction("rw", db.ideas, async (): Promise<SaveResult> => {
+    const existing = await db.ideas.get(data.id);
+    const decision = compareForImport(existing, data);
+    if (!opts?.overwrite && (decision === "local-newer" || decision === "diverged")) {
+      return {
+        ok: false,
+        message: "Die Idee wurde inzwischen an anderer Stelle geändert. Bitte Seite neu laden.",
+        conflict: true,
+      };
+    }
+    await db.ideas.put(data);
+    return { ok: true, idea: data };
+  });
 }
 
 function describeIssue(issue: { path: PropertyKey[]; code: string; message: string }): string {
