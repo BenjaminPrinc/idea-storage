@@ -9,3 +9,6 @@ src/model/
 scripts/check.ts
 docs/FORMAT.md
 public/
+test-results/
+playwright-report/
+blob-report/
