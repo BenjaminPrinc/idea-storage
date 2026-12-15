@@ -1,0 +1,51 @@
+# Contributing
+
+Thanks for helping with Ideenbank. Code, comments and commit messages are in English,
+user-facing texts are in German.
+
+## Setup
+
+```sh
+npm install
+npm run dev
+```
+
+Before you open a pull request, make sure all checks pass (the CI runs the same):
+
+```sh
+npm run format:check
+npm run check
+npm run build
+```
+
+## Commit messages
+
+We use [Conventional Commits](https://www.conventionalcommits.org/):
+
+```
+<type>(<optional scope>): <summary in imperative mood>
+
+<optional body: what and why, wrapped at 72 characters>
+```
+
+- **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
+  `chore`
+- **Scopes** (optional): `model`, `storage`, `overview`, `detail`, `import`, `export`,
+  `pwa`
+- Subject: imperative, lower case, no trailing period, at most 72 characters
+- One logical change per commit; every commit should build
+
+Examples:
+
+```
+feat(import): ask what to do with diverged copies
+fix(detail): keep edits made while saving
+docs: describe the file format limits
+```
+
+## Ground rules
+
+- `src/model/` and `docs/FORMAT.md` define the file format. Extend them, don't break
+  them. A breaking change needs a new `formatVersion` and a migration.
+- Every saved change goes through `commit()` and is validated before it is written.
+- Imported files are untrusted: never render file content as HTML.
