@@ -1,13 +1,12 @@
 import { defineConfig } from "vite";
-import react from "@vitejs/plugin-react";
 import { VitePWA } from "vite-plugin-pwa";
 
 // Relative base + hash routing: the build runs under any path (local preview,
 // GitHub Pages project site, custom domain) without configuration.
 export default defineConfig({
   base: "./",
+  oxc: { jsx: { runtime: "automatic", importSource: "hono/jsx/dom" } },
   plugins: [
-    react(),
     VitePWA({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon-180x180.png"],

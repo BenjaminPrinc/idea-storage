@@ -1,6 +1,6 @@
-import type { SVGProps } from "react";
+import type { JSX } from "hono/jsx/dom/jsx-runtime";
 
-type IconProps = SVGProps<SVGSVGElement>;
+type IconProps = JSX.IntrinsicElements["svg"];
 
 function Base({ children, ...props }: IconProps) {
   return (

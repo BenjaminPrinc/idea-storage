@@ -1,5 +1,6 @@
 import { LIMITS, type Assumption } from "../../model/schema";
 import { CloseIcon, PlusIcon } from "../components/Icons";
+import { focusOnMount, valueOf } from "../dom";
 import { ASSUMPTION_LABELS } from "../format";
 import { removeIfEmptyOnLeave } from "./editors";
 
@@ -39,7 +40,7 @@ export function AssumptionList({
         <div
           key={a.id}
           className={`assumption assumption-edit ${a.status}`}
-          onBlur={removeIfEmptyOnLeave(
+          onFocusOut={removeIfEmptyOnLeave(
             () => !a.text.trim(),
             () => onRemove(a.id),
           )}
@@ -52,12 +53,12 @@ export function AssumptionList({
             maxLength={LIMITS.shortText}
             placeholder={placeholder}
             aria-label="Annahme"
-            autoFocus={a.id === focusId}
-            onChange={(e) => onText(a.id, e.target.value)}
+            ref={a.id === focusId ? focusOnMount : undefined}
+            onChange={(e) => onText(a.id, valueOf(e))}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
+              if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
                 e.preventDefault();
-                e.currentTarget.blur();
+                (e.currentTarget as HTMLElement).blur();
               }
             }}
           />
@@ -65,7 +66,7 @@ export function AssumptionList({
             className="assumption-status"
             aria-label="Status der Annahme"
             value={a.status}
-            onChange={(e) => onStatus(a.id, e.target.value as Assumption["status"])}
+            onChange={(e) => onStatus(a.id, valueOf(e) as Assumption["status"])}
           >
             {STATUSES.map((s) => (
               <option key={s} value={s}>

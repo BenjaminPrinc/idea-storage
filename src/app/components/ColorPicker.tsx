@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "hono/jsx/dom";
 import { AccentColor, type AccentColor as AccentColorType } from "../../model/schema";
+import { focusOnMount } from "../dom";
 
 export const COLOR_LABELS: Record<AccentColorType, string> = {
   blue: "Blau",
@@ -51,7 +52,7 @@ export function ColorPicker({ value, onChange }: Props) {
         aria-label={`Farbe: ${COLOR_LABELS[value]}`}
         title="Farbe wählen"
         aria-haspopup="true"
-        aria-expanded={open}
+        aria-expanded={String(open)}
         onClick={() => setOpen(!open)}
       >
         <span className={`color-swatch accent-${value}`} />
@@ -63,11 +64,11 @@ export function ColorPicker({ value, onChange }: Props) {
               key={c}
               type="button"
               role="radio"
-              aria-checked={c === value}
+              aria-checked={String(c === value)}
               aria-label={COLOR_LABELS[c]}
               title={COLOR_LABELS[c]}
               className="color-option"
-              autoFocus={c === value}
+              ref={c === value ? focusOnMount : undefined}
               onClick={() => pick(c)}
             >
               <span className={`color-swatch accent-${c}`} />

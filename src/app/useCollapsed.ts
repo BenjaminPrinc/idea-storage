@@ -1,4 +1,4 @@
-import { useCallback, useState } from "react";
+import { useCallback, useState } from "hono/jsx/dom";
 
 /**
  * Which section cards are collapsed, per idea and device. Pure display state:

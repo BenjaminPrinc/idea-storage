@@ -1,8 +1,9 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState } from "hono/jsx/dom";
 import { iceScore, progress } from "../../model/logic";
 import type { Idea, IdeaStatus } from "../../model/schema";
 import { FileIcon, ImportIcon, PlusIcon, SearchIcon } from "../components/Icons";
 import { StatusBadge } from "../components/StatusBadge";
+import { valueOf } from "../dom";
 import { STATUS_LABELS, STATUS_ORDER, formatIce, lastEntry, relativeDay } from "../format";
 import { navigate } from "../router";
 
@@ -54,7 +55,7 @@ export function Overview({ ideas, onNewIdea, onImport }: Props) {
             <input
               type="search"
               value={query}
-              onChange={(e) => setQuery(e.target.value)}
+              onChange={(e) => setQuery(valueOf(e))}
               placeholder="Ideen durchsuchen"
               aria-label="Ideen durchsuchen"
             />
@@ -68,7 +69,7 @@ export function Overview({ ideas, onNewIdea, onImport }: Props) {
       <div className="chips" role="group" aria-label="Nach Status filtern">
         <button
           className={filter === "all" ? "chip chip-active" : "chip"}
-          aria-pressed={filter === "all"}
+          aria-pressed={String(filter === "all")}
           onClick={() => setFilter("all")}
         >
           Alle ({searched.length})
@@ -77,7 +78,7 @@ export function Overview({ ideas, onNewIdea, onImport }: Props) {
           <button
             key={s}
             className={filter === s ? "chip chip-active" : "chip"}
-            aria-pressed={filter === s}
+            aria-pressed={String(filter === s)}
             onClick={() => setFilter(s)}
           >
             {STATUS_LABELS[s]} ({count(s)})

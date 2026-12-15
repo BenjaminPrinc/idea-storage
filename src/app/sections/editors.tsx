@@ -1,6 +1,7 @@
-import { useState, type FocusEvent } from "react";
+import { useState } from "hono/jsx/dom";
 import { LIMITS, type SectionContent } from "../../model/schema";
 import { CloseIcon, DownIcon, PlusIcon, UpIcon } from "../components/Icons";
+import { focusOnMount, onFocusLeave, valueOf } from "../dom";
 
 type ContentOf<T extends SectionContent["type"]> = Extract<SectionContent, { type: T }>;
 
@@ -23,11 +24,14 @@ function move<T>(arr: T[], from: number, to: number): T[] {
  * "hinzufügen" and then elsewhere leaves no blank rows behind.
  */
 export function removeIfEmptyOnLeave(isEmpty: () => boolean, remove: () => void) {
-  return (e: FocusEvent<HTMLElement>) => {
-    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+  return onFocusLeave(() => {
     if (isEmpty()) remove();
-  };
+  });
 }
+
+// The editors below keep state of their own, so each needs exactly one root
+// element: with several, hono/jsx/dom moves them on every update, and a moved
+// field loses its focus.
 
 const blank = (text: string) => text.trim().length === 0;
 
@@ -94,7 +98,7 @@ export function TextEditor({ content, onChange }: EditorProps<"text">) {
       rows={4}
       value={content.text}
       maxLength={LIMITS.longText}
-      onChange={(e) => onChange({ ...content, text: e.target.value })}
+      onChange={(e) => onChange({ ...content, text: valueOf(e) })}
       placeholder="Text eingeben"
     />
   );
@@ -122,14 +126,14 @@ export function ListEditor({
   };
 
   return (
-    <>
+    <div>
       {items.length > 0 && (
         <ol className="list">
           {items.map((item, i) => (
             <li
               key={item.id}
               className={item.done ? "list-item is-done" : "list-item"}
-              onBlur={removeIfEmptyOnLeave(
+              onFocusOut={removeIfEmptyOnLeave(
                 () => blank(item.text),
                 () => set(items.filter((it) => it.id !== item.id)),
               )}
@@ -143,7 +147,9 @@ export function ListEditor({
                   onChange={(e) =>
                     set(
                       items.map((it) =>
-                        it.id === item.id ? { ...it, done: e.target.checked } : it,
+                        it.id === item.id
+                          ? { ...it, done: (e.target as HTMLInputElement).checked }
+                          : it,
                       ),
                     )
                   }
@@ -156,13 +162,13 @@ export function ListEditor({
                 rows={1}
                 value={item.text}
                 maxLength={LIMITS.shortText}
-                autoFocus={item.id === focusId}
+                ref={item.id === focusId ? focusOnMount : undefined}
                 aria-label={`Eintrag ${i + 1}`}
                 onChange={(e) =>
-                  set(items.map((it) => (it.id === item.id ? { ...it, text: e.target.value } : it)))
+                  set(items.map((it) => (it.id === item.id ? { ...it, text: valueOf(e) } : it)))
                 }
                 onKeyDown={(e) => {
-                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                  if (e.key === "Enter" && !e.isComposing) {
                     e.preventDefault();
                     if (!blank(item.text) && items.length < LIMITS.items) add();
                   }
@@ -179,7 +185,7 @@ export function ListEditor({
         </ol>
       )}
       <AddButton label={addLabel} onClick={add} disabled={items.length >= LIMITS.items} />
-    </>
+    </div>
   );
 }
 
@@ -196,14 +202,14 @@ export function CardsEditor({
     set(items.map((it) => (it.id === id ? { ...it, ...change } : it)));
 
   return (
-    <>
+    <div>
       {items.length > 0 && (
         <div className="cards">
           {items.map((item, i) => (
             <div
               key={item.id}
               className="use-case"
-              onBlur={removeIfEmptyOnLeave(
+              onFocusOut={removeIfEmptyOnLeave(
                 () => blank(item.label) && blank(item.text),
                 () => set(items.filter((it) => it.id !== item.id)),
               )}
@@ -213,10 +219,10 @@ export function CardsEditor({
                   className="input-plain"
                   value={item.label}
                   maxLength={LIMITS.name}
-                  autoFocus={item.id === focusId}
+                  ref={item.id === focusId ? focusOnMount : undefined}
                   placeholder={placeholders.label}
                   aria-label={`Bezeichnung ${i + 1}`}
-                  onChange={(e) => patch(item.id, { label: e.target.value })}
+                  onChange={(e) => patch(item.id, { label: valueOf(e) })}
                 />
                 <RowActions
                   index={i}
@@ -231,7 +237,7 @@ export function CardsEditor({
                 maxLength={LIMITS.shortText}
                 placeholder={placeholders.text}
                 aria-label={`Beschreibung ${i + 1}`}
-                onChange={(e) => patch(item.id, { text: e.target.value })}
+                onChange={(e) => patch(item.id, { text: valueOf(e) })}
               />
             </div>
           ))}
@@ -246,7 +252,7 @@ export function CardsEditor({
           set([...items, { id, label: "", text: "" }]);
         }}
       />
-    </>
+    </div>
   );
 }
 
@@ -274,7 +280,7 @@ export function TagInput({ tags, onChange, placeholder = "+ Tag" }: TagsProps) {
   };
 
   return (
-    <>
+    <div>
       <div className="tags">
         {tags.map((tag) => (
           <span key={tag} className="tag">
@@ -296,11 +302,11 @@ export function TagInput({ tags, onChange, placeholder = "+ Tag" }: TagsProps) {
           placeholder={placeholder}
           aria-label="Neuer Eintrag"
           onChange={(e) => {
-            setValue(e.target.value);
+            setValue(valueOf(e));
             setError("");
           }}
           onKeyDown={(e) => {
-            if ((e.key === "Enter" || e.key === ",") && !e.nativeEvent.isComposing) {
+            if ((e.key === "Enter" || e.key === ",") && !e.isComposing) {
               e.preventDefault();
               add();
             }
@@ -309,7 +315,7 @@ export function TagInput({ tags, onChange, placeholder = "+ Tag" }: TagsProps) {
         />
       </div>
       {error && <p className="error small">{error}</p>}
-    </>
+    </div>
   );
 }
 
@@ -333,7 +339,7 @@ export function TableEditor({
   const set = (next: typeof rows) => onChange({ ...content, rows: next });
 
   return (
-    <>
+    <div>
       {rows.length > 0 && (
         <div className="table-wrap">
           <table className="table">
@@ -353,7 +359,7 @@ export function TableEditor({
               {rows.map((row, r) => (
                 <tr
                   key={row.id}
-                  onBlur={removeIfEmptyOnLeave(
+                  onFocusOut={removeIfEmptyOnLeave(
                     () => Object.values(row.cells).every(blank),
                     () => set(rows.filter((x) => x.id !== row.id)),
                   )}
@@ -365,14 +371,14 @@ export function TableEditor({
                         rows={1}
                         value={row.cells[c.id] ?? ""}
                         maxLength={LIMITS.shortText}
-                        autoFocus={ci === 0 && row.id === focusId}
+                        ref={ci === 0 && row.id === focusId ? focusOnMount : undefined}
                         placeholder={c.label}
                         aria-label={`${c.label}, Zeile ${r + 1}`}
                         onChange={(e) =>
                           set(
                             rows.map((x) =>
                               x.id === row.id
-                                ? { ...x, cells: { ...x.cells, [c.id]: e.target.value } }
+                                ? { ...x, cells: { ...x.cells, [c.id]: valueOf(e) } }
                                 : x,
                             ),
                           )
@@ -403,6 +409,6 @@ export function TableEditor({
           set([...rows, { id, cells: {} }]);
         }}
       />
-    </>
+    </div>
   );
 }

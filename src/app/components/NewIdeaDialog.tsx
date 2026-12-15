@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useState } from "hono/jsx/dom";
 import { createIdea } from "../../model/logic";
 import { LIMITS, type Author } from "../../model/schema";
 import { STANDARD_TEMPLATE } from "../../model/templates";
 import { saveIdea } from "../db";
+import { valueOf } from "../dom";
 import { navigate } from "../router";
 import { TITLE_TAKEN, titleKey } from "../format";
 import { Dialog } from "./Dialog";
@@ -34,12 +35,12 @@ export function NewIdeaDialog({ author, taken, onClose }: Props) {
         <label className="field">
           <span>Titel</span>
           <input
-            autoFocus
+            autofocus
             value={title}
             maxLength={LIMITS.title}
-            aria-invalid={duplicate}
+            aria-invalid={String(duplicate)}
             onChange={(e) => {
-              setTitle(e.target.value);
+              setTitle(valueOf(e));
               setError("");
             }}
             placeholder="z. B. Werkzeugverleih im Wohnhaus"

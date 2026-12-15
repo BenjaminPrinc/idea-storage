@@ -1,4 +1,4 @@
-import { useLiveQuery } from "dexie-react-hooks";
+import { useLiveQuery } from "./useLiveQuery";
 import { Author, type Author as AuthorType } from "../model/schema";
 import { db } from "./db";
 
@@ -6,15 +6,11 @@ const KEY = "author";
 
 /** Local author, `null` if not set yet, `undefined` while loading. */
 export function useAuthor(): AuthorType | null | undefined {
-  return useLiveQuery(
-    async () => {
-      const row = await db.settings.get(KEY);
-      const parsed = Author.safeParse(row?.value);
-      return parsed.success ? parsed.data : null;
-    },
-    [],
-    undefined,
-  );
+  return useLiveQuery(async () => {
+    const row = await db.settings.get(KEY);
+    const parsed = Author.safeParse(row?.value);
+    return parsed.success ? parsed.data : null;
+  }, []);
 }
 
 /** Creates the author on first start or renames it, keeping the id stable. */
