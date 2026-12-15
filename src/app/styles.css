@@ -1474,3 +1474,26 @@ tr:focus-within .row-actions {
   display: grid;
   gap: 2px;
 }
+
+/* ---------- Table cells: make columns and empty fields visible ---------- */
+
+.table td + td:not(.actions-cell),
+.table th + th:not(:last-child) {
+  border-left: 1px solid var(--border);
+}
+.table .input-plain {
+  border-color: transparent;
+}
+.table .input-plain::placeholder {
+  color: #9a9a96;
+  font-weight: 400;
+}
+/* Empty cells look like fields, filled ones like plain text. */
+.table .input-plain:placeholder-shown {
+  background: var(--surface-muted);
+  border: 1px dashed var(--border-strong);
+}
+.table .input-plain:placeholder-shown:focus {
+  background: var(--surface);
+  border: 1px solid var(--primary);
+}

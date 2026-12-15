@@ -366,6 +366,7 @@ export function TableEditor({
                         value={row.cells[c.id] ?? ""}
                         maxLength={LIMITS.shortText}
                         autoFocus={ci === 0 && row.id === focusId}
+                        placeholder={c.label}
                         aria-label={`${c.label}, Zeile ${r + 1}`}
                         onChange={(e) =>
                           set(
