@@ -11,13 +11,14 @@ import {
   type SectionContent,
   type SectionDefinition,
 } from "../../model/schema";
-import { insertSection, removeSection } from "../catalog";
+import { groupOf, insertSection, removeSection } from "../catalog";
 import { AddSectionDialog } from "../components/AddSectionDialog";
 import { ColorPicker } from "../components/ColorPicker";
 import {
   BackIcon,
   CheckIcon,
   CircleIcon,
+  DownIcon,
   ExportIcon,
   PlusIcon,
   TrashIcon,
@@ -41,6 +42,7 @@ import {
   TagsEditor,
   TextEditor,
 } from "../sections/editors";
+import { useCollapsed } from "../useCollapsed";
 import { useIdeaDraft, type Recipe, type SaveState } from "../useIdeaDraft";
 
 const ADD_LABELS: Record<string, string> = {
@@ -74,6 +76,7 @@ interface Props {
 export function Detail({ id, author }: Props) {
   const { stored, draft, saveState, update, flush } = useIdeaDraft(id, author);
   const [adding, setAdding] = useState(false);
+  const fold = useCollapsed(id);
 
   if (stored === undefined) return null;
   if (stored === null) {
@@ -163,7 +166,20 @@ export function Detail({ id, author }: Props) {
       </header>
 
       <div className="detail">
-        <SectionNav idea={draft} onAdd={() => setAdding(true)} />
+        <SectionNav
+          idea={draft}
+          collapsed={fold.collapsed}
+          onAdd={() => setAdding(true)}
+          onJump={(cardId) => {
+            fold.expand(cardId);
+            requestAnimationFrame(() =>
+              document.getElementById(cardId)?.scrollIntoView({ behavior: "smooth" }),
+            );
+          }}
+          onSetAll={(value) =>
+            fold.setAll(["sec-pitch", ...draft.sections.map((s) => `sec-${s.id}`)], value)
+          }
+        />
 
         <div className="detail-main">
           <SectionCard
@@ -172,6 +188,9 @@ export function Detail({ id, author }: Props) {
             hint="Die Idee in ein bis zwei Sätzen."
             empty={!draft.pitch.trim()}
             onLeave={() => flush(["pitch", "tags"])}
+            collapsed={fold.collapsed.has("sec-pitch")}
+            onToggle={() => fold.toggle("sec-pitch")}
+            summary={draft.pitch.trim() || "leer"}
           >
             <textarea
               className="textarea"
@@ -199,6 +218,9 @@ export function Detail({ id, author }: Props) {
               empty={!isSectionFilled(section)}
               onLeave={() => flush([section.key])}
               onRemove={() => removeSectionNow(section)}
+              collapsed={fold.collapsed.has(`sec-${section.id}`)}
+              onToggle={() => fold.toggle(`sec-${section.id}`)}
+              summary={sectionSummary(section)}
             >
               <SectionEditor
                 section={section}
@@ -305,41 +327,116 @@ function SaveIndicator({ state }: { state: SaveState }) {
   }
 }
 
-function SectionNav({ idea, onAdd }: { idea: Idea; onAdd: () => void }) {
-  const entries: { id: string; label: string; filled: boolean }[] = [
-    { id: "sec-pitch", label: "Pitch", filled: idea.pitch.trim().length > 0 },
-    ...idea.sections.map((s) => ({
-      id: `sec-${s.id}`,
-      label: s.title,
-      filled: isSectionFilled(s),
-    })),
-    { id: "sec-rating", label: "Bewertung", filled: idea.rating !== null },
-  ];
+interface NavEntry {
+  id: string;
+  label: string;
+  filled: boolean;
+}
+
+function NavItem({ entry, onJump }: { entry: NavEntry; onJump: (id: string) => void }) {
+  return (
+    <li>
+      <button className="nav-item" onClick={() => onJump(entry.id)}>
+        <span>{entry.label}</span>
+        {entry.filled ? (
+          <CheckIcon className="check-done" width={16} height={16} aria-label="ausgefüllt" />
+        ) : (
+          <CircleIcon className="check-open" width={16} height={16} aria-label="offen" />
+        )}
+      </button>
+    </li>
+  );
+}
+
+/**
+ * Sections grouped like the catalog. Group headings only appear once an idea
+ * uses more than one group, so a fresh idea looks as simple as before.
+ */
+function SectionNav({
+  idea,
+  collapsed,
+  onAdd,
+  onJump,
+  onSetAll,
+}: {
+  idea: Idea;
+  collapsed: Set<string>;
+  onAdd: () => void;
+  onJump: (id: string) => void;
+  onSetAll: (collapsed: boolean) => void;
+}) {
+  const groups: { id: string; title: string; entries: NavEntry[] }[] = [];
+  for (const s of idea.sections) {
+    const g = groupOf(s.key);
+    let group = groups.find((x) => x.id === g.id);
+    if (!group) groups.push((group = { ...g, entries: [] }));
+    group.entries.push({ id: `sec-${s.id}`, label: s.title, filled: isSectionFilled(s) });
+  }
+  const showHeadings = groups.length > 1;
+  const allCollapsed = ["sec-pitch", ...idea.sections.map((s) => `sec-${s.id}`)].every((id) =>
+    collapsed.has(id),
+  );
+
   return (
     <nav className="section-nav" aria-label="Abschnitte">
-      <div className="nav-heading">Abschnitte</div>
+      <div className="nav-heading nav-heading-row">
+        Abschnitte
+        <button type="button" className="nav-fold" onClick={() => onSetAll(!allCollapsed)}>
+          {allCollapsed ? "Alle ausklappen" : "Alle einklappen"}
+        </button>
+      </div>
       <ul>
-        {entries.map((e) => (
-          <li key={e.id}>
-            <button
-              className="nav-item"
-              onClick={() => document.getElementById(e.id)?.scrollIntoView({ behavior: "smooth" })}
-            >
-              <span>{e.label}</span>
-              {e.filled ? (
-                <CheckIcon className="check-done" width={16} height={16} aria-label="ausgefüllt" />
-              ) : (
-                <CircleIcon className="check-open" width={16} height={16} aria-label="offen" />
-              )}
-            </button>
-          </li>
-        ))}
+        <NavItem
+          entry={{ id: "sec-pitch", label: "Pitch", filled: idea.pitch.trim().length > 0 }}
+          onJump={onJump}
+        />
+      </ul>
+      {groups.map((g) => (
+        <div key={g.id} className="nav-group">
+          {showHeadings && <div className="nav-subheading">{g.title}</div>}
+          <ul>
+            {g.entries.map((e) => (
+              <NavItem key={e.id} entry={e} onJump={onJump} />
+            ))}
+          </ul>
+        </div>
+      ))}
+      <ul className="nav-group">
+        <NavItem
+          entry={{ id: "sec-rating", label: "Bewertung", filled: idea.rating !== null }}
+          onJump={onJump}
+        />
       </ul>
       <button type="button" className="add-section add-section-nav" onClick={onAdd}>
         <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
       </button>
     </nav>
   );
+}
+
+/** One-line content hint for a collapsed section. */
+function sectionSummary(section: Section): string {
+  const c = section.content;
+  const count = (n: number, one: string, many: string) =>
+    n === 0 ? "leer" : `${n} ${n === 1 ? one : many}`;
+  switch (c.type) {
+    case "text":
+      return c.text.trim() || "leer";
+    case "list": {
+      const filled = c.items.filter((i) => i.text.trim());
+      const done = filled.filter((i) => i.done).length;
+      const base = count(filled.length, "Eintrag", "Einträge");
+      return c.items.some((i) => i.done !== undefined) && filled.length
+        ? `${base}, ${done} erledigt`
+        : base;
+    }
+    case "cards":
+      return count(c.items.length, "Karte", "Karten");
+    case "tags":
+      return c.tags.length ? c.tags.join(", ") : "leer";
+    case "table":
+      return count(c.rows.length, "Zeile", "Zeilen");
+  }
 }
 
 interface SectionCardProps {
@@ -350,6 +447,10 @@ interface SectionCardProps {
   onLeave: () => unknown;
   /** Present for removable sections (not for the pitch). */
   onRemove?: () => void;
+  collapsed: boolean;
+  onToggle: () => void;
+  /** Shown instead of the content while collapsed. */
+  summary: string;
   children: ReactNode;
 }
 
@@ -360,16 +461,36 @@ function onFocusLeave(onLeave: () => unknown) {
   };
 }
 
-function SectionCard({ id, title, hint, empty, onLeave, onRemove, children }: SectionCardProps) {
+function SectionCard({
+  id,
+  title,
+  hint,
+  empty,
+  onLeave,
+  onRemove,
+  collapsed,
+  onToggle,
+  summary,
+  children,
+}: SectionCardProps) {
   const [confirming, setConfirming] = useState(false);
+  const bodyId = `${id}-body`;
+  const classes = ["card", "section-card", empty && "is-empty", collapsed && "is-collapsed"];
   return (
-    <section
-      id={id}
-      className={empty ? "card section-card is-empty" : "card section-card"}
-      onBlur={onFocusLeave(onLeave)}
-    >
+    <section id={id} className={classes.filter(Boolean).join(" ")} onBlur={onFocusLeave(onLeave)}>
       <div className="section-head">
-        <h2>{title}</h2>
+        <h2>
+          <button
+            type="button"
+            className="section-toggle"
+            aria-expanded={!collapsed}
+            aria-controls={bodyId}
+            onClick={onToggle}
+          >
+            <DownIcon className="section-chevron" width={18} height={18} aria-hidden="true" />
+            {title}
+          </button>
+        </h2>
         {onRemove && (
           <button
             type="button"
@@ -398,13 +519,21 @@ function SectionCard({ id, title, hint, empty, onLeave, onRemove, children }: Se
           </button>
         </div>
       )}
-      {hint && (
-        <p className="section-hint muted">
-          {empty && "Noch leer. "}
-          {hint}
-        </p>
+      {collapsed ? (
+        <p className="section-summary muted">{summary}</p>
+      ) : (
+        <>
+          {hint && (
+            <p className="section-hint muted">
+              {empty && "Noch leer. "}
+              {hint}
+            </p>
+          )}
+          <div className="section-body" id={bodyId}>
+            {children}
+          </div>
+        </>
       )}
-      <div className="section-body">{children}</div>
     </section>
   );
 }
