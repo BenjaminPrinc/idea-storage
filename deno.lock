@@ -1,6 +1,7 @@
 {
   "version": "5",
   "specifiers": {
+    "npm:@hono/deno@^1.0.5": "1.0.5_hono@5.0.3",
     "npm:@playwright/test@*": "1.66.0",
     "npm:@playwright/test@^1.66.0": "1.66.0",
     "npm:@vite-pwa/assets-generator@*": "2.0.0",
@@ -802,6 +803,12 @@
       "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
       "dependencies": [
         "tslib"
+      ]
+    },
+    "@hono/deno@1.0.5_hono@5.0.3": {
+      "integrity": "sha512-4A2I68S36pUt1GPg0YzPzZKBi/TQ9oNcO8ZmnwDIuhcsvLRryorMiJsmgEfOunvOsnJ+80N0/HP6s4B9+xyIfQ==",
+      "dependencies": [
+        "hono"
       ]
     },
     "@img/colour@1.1.0": {
@@ -3049,6 +3056,7 @@
   },
   "workspace": {
     "dependencies": [
+      "npm:@hono/deno@^1.0.5",
       "npm:@playwright/test@^1.66.0",
       "npm:@vite-pwa/assets-generator@2",
       "npm:dexie@^4.4.7",

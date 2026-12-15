@@ -3,9 +3,13 @@ import { VitePWA } from "vite-plugin-pwa";
 
 // Relative base + hash routing: the build runs under any path (local preview,
 // GitHub Pages project site, custom domain) without configuration.
+const jsx = { runtime: "automatic", importSource: "hono/jsx/dom" } as const;
+
 export default defineConfig({
   base: "./",
-  oxc: { jsx: { runtime: "automatic", importSource: "hono/jsx/dom" } },
+  oxc: { jsx },
+  // The dependency scan of the dev server has its own transform options.
+  optimizeDeps: { rolldownOptions: { transform: { jsx } } },
   plugins: [
     VitePWA({
       registerType: "autoUpdate",
