@@ -90,6 +90,9 @@ button {
   position: absolute;
   width: 1px;
   height: 1px;
+  margin: -1px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   clip: rect(0 0 0 0);
   white-space: nowrap;
@@ -804,6 +807,9 @@ tr:focus-within .row-actions {
 }
 
 .table-wrap {
+  /* Contains absolutely positioned children (e.g. .sr-only) so they cannot
+     widen the page past the scroll container. */
+  position: relative;
   overflow-x: auto;
   border: 1px solid var(--border);
   border-radius: 10px;
