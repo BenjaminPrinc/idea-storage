@@ -1,0 +1,11 @@
+# Generated or binding files, kept byte-identical
+node_modules/
+dist/
+dev-dist/
+package-lock.json
+schema/
+examples/
+src/model/
+scripts/check.ts
+docs/FORMAT.md
+public/
