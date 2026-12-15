@@ -1,4 +1,4 @@
-import { useState, type FocusEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
 import { iceScore, isSectionFilled } from "../../model/logic";
 import {
   LIMITS,
@@ -63,8 +63,9 @@ export function Detail({ id, author }: Props) {
   if (!draft) return null;
 
   const exportNow = async () => {
-    const saved = (await flush()) ?? stored;
-    downloadIdea(saved, author);
+    // On a failed save the error is already shown; never export a stale version.
+    const saved = await flush();
+    if (saved) downloadIdea(saved, author);
   };
 
   const setField = (target: string, recipe: Recipe) => update(target, "updated", recipe);
@@ -79,13 +80,10 @@ export function Detail({ id, author }: Props) {
         >
           <BackIcon /> <span className="desktop-only">Alle Ideen</span>
         </button>
-        <input
-          className="title-input"
-          value={draft.title}
-          maxLength={LIMITS.title}
-          aria-label="Titel"
-          onChange={(e) => setField("title", (i) => ({ ...i, title: e.target.value }))}
-          onBlur={() => void flush()}
+        <TitleInput
+          title={draft.title}
+          onChange={(title) => setField("title", (i) => ({ ...i, title }))}
+          onLeave={flush}
         />
         <label className="status-select">
           <span className="muted small desktop-only">Status</span>
@@ -181,6 +179,46 @@ export function Detail({ id, author }: Props) {
         </aside>
       </div>
     </div>
+  );
+}
+
+/**
+ * Keeps its own text so an empty title never reaches the draft: a commit
+ * carries the whole idea, so one invalid field would block every other edit.
+ */
+function TitleInput({
+  title,
+  onChange,
+  onLeave,
+}: {
+  title: string;
+  onChange: (title: string) => void;
+  onLeave: () => unknown;
+}) {
+  const [value, setValue] = useState(title);
+  const ref = useRef<HTMLInputElement>(null);
+
+  // Follow outside changes (e.g. an import) unless the user is typing.
+  useEffect(() => {
+    if (document.activeElement !== ref.current) setValue(title);
+  }, [title]);
+
+  return (
+    <input
+      ref={ref}
+      className="title-input"
+      value={value}
+      maxLength={LIMITS.title}
+      aria-label="Titel"
+      onChange={(e) => {
+        setValue(e.target.value);
+        if (e.target.value.trim()) onChange(e.target.value);
+      }}
+      onBlur={() => {
+        if (!value.trim()) setValue(title);
+        onLeave();
+      }}
+    />
   );
 }
 
