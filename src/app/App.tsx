@@ -1,8 +1,9 @@
-import { useLiveQuery } from "dexie-react-hooks";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLiveQuery } from "./useLiveQuery";
+import { useCallback, useEffect, useRef, useState } from "hono/jsx/dom";
 import type { Author, Idea } from "../model/schema";
 import { useAuthor } from "./author";
 import { AuthorDialog } from "./components/AuthorDialog";
+import { Guard } from "./components/Guard";
 import { BulbIcon, ExportIcon, ImportIcon } from "./components/Icons";
 import { ImportDialog, type ImportPlan } from "./components/ImportDialog";
 import { NewIdeaDialog } from "./components/NewIdeaDialog";
@@ -18,8 +19,7 @@ const byUpdatedDesc = (a: Idea, b: Idea) => Date.parse(b.updatedAt) - Date.parse
 export function App() {
   const author = useAuthor();
   if (author === undefined) return null;
-  if (author === null) return <AuthorDialog author={null} />;
-  return <Main author={author} />;
+  return <Guard>{author ? <Main author={author} /> : <AuthorDialog author={null} />}</Guard>;
 }
 
 type DialogState =
@@ -47,7 +47,7 @@ function Main({ author }: { author: Author }) {
   if (!ideas) return null;
 
   return (
-    <>
+    <Guard>
       {route.name === "overview" ? (
         <div className="shell">
           <Sidebar
@@ -74,8 +74,9 @@ function Main({ author }: { author: Author }) {
         multiple
         hidden
         onChange={(e) => {
-          const files = [...(e.target.files ?? [])];
-          e.target.value = "";
+          const input = e.target as HTMLInputElement;
+          const files = [...(input.files ?? [])];
+          input.value = "";
           if (files.length) void importFiles(files);
         }}
       />
@@ -90,7 +91,7 @@ function Main({ author }: { author: Author }) {
       {dialog?.kind === "import" && (
         <ImportDialog plan={dialog.plan} author={author} onClose={() => setDialog(null)} />
       )}
-    </>
+    </Guard>
   );
 }
 

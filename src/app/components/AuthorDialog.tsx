@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useState } from "hono/jsx/dom";
 import { LIMITS, type Author } from "../../model/schema";
 import { saveAuthorName } from "../author";
+import { valueOf } from "../dom";
 import { Dialog } from "./Dialog";
 
 interface Props {
@@ -31,10 +32,10 @@ export function AuthorDialog({ author, onClose }: Props) {
         <label className="field">
           <span>Wie heißt du?</span>
           <input
-            autoFocus
+            autofocus
             value={name}
             maxLength={LIMITS.name}
-            onChange={(e) => setName(e.target.value)}
+            onChange={(e) => setName(valueOf(e))}
             placeholder="z. B. Sarah"
           />
         </label>

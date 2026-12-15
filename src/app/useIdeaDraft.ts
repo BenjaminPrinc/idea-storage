@@ -1,5 +1,5 @@
-import { useLiveQuery } from "dexie-react-hooks";
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useLiveQuery } from "./useLiveQuery";
+import { useCallback, useLayoutEffect, useRef, useState } from "hono/jsx/dom";
 import { commit } from "../model/logic";
 import type { Author, HistoryAction, Idea } from "../model/schema";
 import { pruneAssumptionLinks } from "./catalog";
@@ -89,7 +89,7 @@ function applyTargets(base: Idea, from: Idea, targets: string[]): Idea {
  */
 export function useIdeaDraft(id: string, author: Author) {
   // undefined while loading, null if not found
-  const stored = useLiveQuery(async () => (await db.ideas.get(id)) ?? null, [id], undefined);
+  const stored = useLiveQuery(async () => (await db.ideas.get(id)) ?? null, [id]);
 
   const [draft, setDraft] = useState<Idea | null>(null);
   const [saveState, setSaveState] = useState<SaveState>({ kind: "saved" });
@@ -113,7 +113,7 @@ export function useIdeaDraft(id: string, author: Author) {
 
   // Take over the stored version on load, and when it was replaced from
   // outside (e.g. an import) while nothing is pending here.
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!stored) return;
     const cur = draftRef.current;
     const outdated = !cur || cur.id !== stored.id || cur.revision !== stored.revision;
@@ -245,7 +245,7 @@ export function useIdeaDraft(id: string, author: Author) {
     [flush],
   );
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const onHide = () => {
       if (document.visibilityState === "hidden") void flush();
     };

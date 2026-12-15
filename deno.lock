@@ -3,17 +3,12 @@
   "specifiers": {
     "npm:@playwright/test@*": "1.66.0",
     "npm:@playwright/test@^1.66.0": "1.66.0",
-    "npm:@types/react-dom@^19.3.0": "19.3.0_@types+react@19.3.4",
-    "npm:@types/react@^19.3.4": "19.3.4",
     "npm:@vite-pwa/assets-generator@*": "2.0.0",
     "npm:@vite-pwa/assets-generator@2": "2.0.0",
-    "npm:@vitejs/plugin-react@^6.3.1": "6.3.1_vite@8.4.3",
-    "npm:dexie-react-hooks@^4.4.0": "4.4.0_dexie@4.4.7_react@19.3.1",
     "npm:dexie@^4.4.7": "4.4.7",
+    "npm:hono@^5.0.3": "5.0.3",
     "npm:prettier@*": "3.10.3",
     "npm:prettier@^3.10.3": "3.10.3",
-    "npm:react-dom@^19.3.1": "19.3.1_react@19.3.1",
-    "npm:react@^19.3.1": "19.3.1",
     "npm:vite-plugin-pwa@2": "2.0.0_@vite-pwa+assets-generator@2.0.0_vite@8.4.3_workbox-build@7.4.1_workbox-window@7.4.1",
     "npm:vite@*": "8.4.3",
     "npm:vite@^8.4.3": "8.4.3",
@@ -1318,18 +1313,6 @@
     "@types/estree@1.0.11": {
       "integrity": "sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg=="
     },
-    "@types/react-dom@19.3.0_@types+react@19.3.4": {
-      "integrity": "sha512-ZI7bU42mZXXKHn/qNLEw2IrbiINU7X5+vfgdixBHkCNpYWXjKgfQ/P+uyGb5CjOLB9UcnTeg3rylQtV2hym44Q==",
-      "dependencies": [
-        "@types/react"
-      ]
-    },
-    "@types/react@19.3.4": {
-      "integrity": "sha512-T+yZThgNTZ3fbdj82vUZZMO8JtHd6YiHXHhd65LkIyi8wrWmc3rMXgQsFM0M7AqNqkr+A0Yvvg9+Do6MlK5GbA==",
-      "dependencies": [
-        "csstype"
-      ]
-    },
     "@types/resolve@1.20.2": {
       "integrity": "sha512-60BCwRFOZCQhDncwQdxxeOEEkbc5dIMccYLwbxsS4TUNeVECQ/pBJ0j09mrHOl/JJvpRPGwO9SvE4nR2Nb/a4Q=="
     },
@@ -1347,13 +1330,6 @@
         "unconfig"
       ],
       "bin": true
-    },
-    "@vitejs/plugin-react@6.3.1_vite@8.4.3": {
-      "integrity": "sha512-kYc/mQZ8hnpFXNJXdrbm6kUbLya+V+Q5o3V2j06tR+4lVSyY9Pgx0eBw+eYTVseNUiMY2hr/3PM/EHVOYNKuHw==",
-      "dependencies": [
-        "@rolldown/pluginutils",
-        "vite"
-      ]
     },
     "acorn@8.19.2": {
       "integrity": "sha512-UlXz1bm+5jr58+6wbIbp2doUeFW8j+aQzLQjdP5o3jymYJ4GzQcYgqEKrMXG+4GSaQ3UB6pF6TmtxQwLmLq6gA==",
@@ -1520,9 +1496,6 @@
     "crypto-random-string@2.0.0": {
       "integrity": "sha512-v1plID3y9r/lPhviJ1wrXpLeyUIGAZ2SHNYTEapm7/8A9nLPoyvVp3RK/EPFqn5kEznyWgYZNsRtYYIWbuG8KA=="
     },
-    "csstype@3.2.4": {
-      "integrity": "sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ=="
-    },
     "data-view-buffer@1.0.2": {
       "integrity": "sha512-EmKO5V3OLXh1rtK2wgXRansaK1/mtVdTUEiEI0W8RkvgT05kfxaH29PliLnpLP73yYO6142Q72QNa8Wx/A5CqQ==",
       "dependencies": [
@@ -1592,13 +1565,6 @@
     },
     "detect-libc@2.1.2": {
       "integrity": "sha512-Btj2BOOO83o3WyH59e8MgXsxEQVcarkUOpEYrubB0urwnN10yQ364rsiByU11nZlqWYZm05i/of7io4mzihBtQ=="
-    },
-    "dexie-react-hooks@4.4.0_dexie@4.4.7_react@19.3.1": {
-      "integrity": "sha512-ObLXBS5+4BJU8vtSvBx6b9fY6zZYgniAtwxzjCHsUQadgbqYN6935X2/1TWw4Rf2N1aZV1io5/ziox4vKuxABA==",
-      "dependencies": [
-        "dexie",
-        "react"
-      ]
     },
     "dexie@4.4.7": {
       "integrity": "sha512-wemFiCl3DTCnfzyqepUTX1ugbYbkTrw3aEZOG7YjAOUoEQB5g5PrEywPzk5JpbX/SxqQ9IvjUpxCDIEjoOWEfA=="
@@ -1898,6 +1864,9 @@
       "dependencies": [
         "function-bind"
       ]
+    },
+    "hono@5.0.3": {
+      "integrity": "sha512-2xMH6gh8+aX9cAOtx+IflNZIwEHP5tvs7ENACWW07kyAIAdSqKl3XkfcTvZLfIgmAuPvhOSVcCW6toMOMpHANw=="
     },
     "ico-endec@0.1.6": {
       "integrity": "sha512-ZdLU38ZoED3g1j3iEyzcQj+wAkY2xfWNkymszfJPoxucIUhK7NayQ+/C4Kv0nDFMIsbtbEHldv3V8PU494/ueQ=="
@@ -2332,16 +2301,6 @@
     "quansync@1.0.0": {
       "integrity": "sha512-5xZacEEufv3HSTPQuchrvV6soaiACMFnq1H8wkVioctoH3TRha9Sz66lOxRwPK/qZj7HPiSveih9yAyh98gvqA=="
     },
-    "react-dom@19.3.1_react@19.3.1": {
-      "integrity": "sha512-Y0bARz53lhEC1NMCASs0/j+faB/zqt3R8hpvg1e8+61ZVJ4UL0UdC4cBbXfZMcIuhrfgeILTLe+ZeBCavQPtKQ==",
-      "dependencies": [
-        "react",
-        "scheduler"
-      ]
-    },
-    "react@19.3.1": {
-      "integrity": "sha512-QNhWdt7nrgVWWQG58QuGsAR3jv3Hbe4mb4vz7w2csnHavciZJgda1CPNaldF6eVxv90ud3jUXpKlHL69gO38yw=="
-    },
     "reflect.getprototypeof@1.0.10": {
       "integrity": "sha512-00o4I+DVrefhv+nX0ulyi3biSHCPDe+yLv5o/p6d/UVlirijB8E16FtfwSAi4g3tcqrQ4lRAqQSoFEZJehYEcw==",
       "dependencies": [
@@ -2495,9 +2454,6 @@
         "es-errors",
         "is-regex"
       ]
-    },
-    "scheduler@0.28.0": {
-      "integrity": "sha512-juorfCmIkIw8tT+p5BXSm6PJjQF/ycEYmKyzURCIt/RaZIhL+PulbQ9Yu2z1HdOJDdqDTlxA1+xKBmHXJsczAw=="
     },
     "semver@6.3.2": {
       "integrity": "sha512-GYrCADwpu6yV5OAvchkQ27Z5wwMxWAEMg5NNWjyHh/5DboFFqbdbvYNIvZouQpxXyeMPoTOh0vdPYKlf0ZswdQ==",
@@ -3094,15 +3050,10 @@
   "workspace": {
     "dependencies": [
       "npm:@playwright/test@^1.66.0",
-      "npm:@types/react-dom@^19.3.0",
-      "npm:@types/react@^19.3.4",
       "npm:@vite-pwa/assets-generator@2",
-      "npm:@vitejs/plugin-react@^6.3.1",
-      "npm:dexie-react-hooks@^4.4.0",
       "npm:dexie@^4.4.7",
+      "npm:hono@^5.0.3",
       "npm:prettier@^3.10.3",
-      "npm:react-dom@^19.3.1",
-      "npm:react@^19.3.1",
       "npm:vite-plugin-pwa@2",
       "npm:vite@^8.4.3",
       "npm:workbox-window@^7.4.1",

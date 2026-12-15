@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
+import type { Child } from "hono/jsx";
+import { useEffect, useRef, useState } from "hono/jsx/dom";
 import { iceScore, isSectionFilled, sectionFromDefinition } from "../../model/logic";
 import {
   LIMITS,
@@ -13,9 +14,11 @@ import {
 } from "../../model/schema";
 import { groupOf, insertSection, removeSection } from "../catalog";
 import { deleteIdea } from "../db";
+import { focusOnMount, onFocusLeave, valueOf } from "../dom";
 import { AddSectionDialog } from "../components/AddSectionDialog";
 import { ColorPicker } from "../components/ColorPicker";
 import { Dialog } from "../components/Dialog";
+import { Guard } from "../components/Guard";
 import {
   BackIcon,
   CheckIcon,
@@ -194,189 +197,193 @@ export function Detail({ id, author, taken }: Props) {
     });
 
   return (
-    <div className={`detail-page accent-${draft.color ?? "blue"}`}>
-      <header className="detail-header">
-        <button
-          className="back-link"
-          aria-label="Alle Ideen"
-          onClick={() => navigate({ name: "overview" })}
-        >
-          <BackIcon /> <span className="desktop-only">Alle Ideen</span>
-        </button>
-        <TitleInput
-          title={draft.title}
-          isTaken={(value) => taken.has(titleKey(value))}
-          onChange={(title) => setField("title", (i) => ({ ...i, title }))}
-          onLeave={() => flush(["title"])}
-        />
-        <label className="status-select">
-          <span className="muted small desktop-only">Status</span>
-          <select
-            className={`badge-${draft.status}`}
-            value={draft.status}
-            onChange={(e) => {
-              const status = e.target.value as IdeaStatus;
-              update("status", "status-changed", (i) => ({ ...i, status }), { immediate: true });
-            }}
+    <Guard>
+      <div className={`detail-page accent-${draft.color ?? "blue"}`}>
+        <header className="detail-header">
+          <button
+            className="back-link"
+            aria-label="Alle Ideen"
+            onClick={() => navigate({ name: "overview" })}
           >
-            {STATUS_ORDER.map((s) => (
-              <option key={s} value={s}>
-                {STATUS_LABELS[s]}
-              </option>
-            ))}
-          </select>
-        </label>
-        <ColorPicker
-          value={draft.color ?? "blue"}
-          onChange={(color) =>
-            update("color", "updated", (i) => ({ ...i, color }), { immediate: true })
-          }
-        />
-        <SaveIndicator state={saveState} />
-        <button className="btn btn-primary" onClick={exportNow}>
-          <ExportIcon /> <span className="desktop-only">Exportieren</span>
-        </button>
-      </header>
-
-      <div className="detail">
-        <SectionNav
-          idea={draft}
-          collapsed={fold.collapsed}
-          onAdd={() => setAdding(true)}
-          onJump={(cardId) => {
-            fold.expand(cardId);
-            requestAnimationFrame(() =>
-              document.getElementById(cardId)?.scrollIntoView({ behavior: "smooth" }),
-            );
-          }}
-          onSetAll={(value) =>
-            fold.setAll(["sec-pitch", ...draft.sections.map((s) => `sec-${s.id}`)], value)
-          }
-        />
-
-        <div className="detail-main">
-          <SectionCard
-            id="sec-pitch"
-            title="Pitch"
-            hint="Die Idee in ein bis zwei Sätzen."
-            empty={!draft.pitch.trim()}
-            onLeave={() => flush(["pitch", "tags"])}
-            collapsed={fold.collapsed.has("sec-pitch")}
-            onToggle={() => fold.toggle("sec-pitch")}
-            summary={draft.pitch.trim() || "leer"}
-          >
-            <textarea
-              className="textarea"
-              rows={2}
-              value={draft.pitch}
-              maxLength={LIMITS.shortText}
-              aria-label="Pitch"
-              onChange={(e) => setField("pitch", (i) => ({ ...i, pitch: e.target.value }))}
-            />
-            <div className="section-body">
-              <TagInput
-                tags={draft.tags}
-                onChange={(tags) => setField("tags", (i) => ({ ...i, tags }))}
-                placeholder="+ Schlagwort"
-              />
-            </div>
-          </SectionCard>
-
-          {draft.sections.map((section) => (
-            <SectionCard
-              key={section.id}
-              id={`sec-${section.id}`}
-              title={section.title}
-              hint={section.hint}
-              empty={!isSectionFilled(section)}
-              onLeave={() => flush([section.key, "assumptions"])}
-              onRemove={() => removeSectionNow(section)}
-              collapsed={fold.collapsed.has(`sec-${section.id}`)}
-              onToggle={() => fold.toggle(`sec-${section.id}`)}
-              summary={sectionSummary(section)}
-            >
-              <SectionEditor
-                section={section}
-                onChange={(content) =>
-                  setField(section.key, (i) => ({
-                    ...i,
-                    sections: i.sections.map((s) => (s.id === section.id ? { ...s, content } : s)),
-                  }))
-                }
-              />
-              <AssumptionList {...assumptionProps(section)} />
-            </SectionCard>
-          ))}
-
-          <button type="button" className="add-section" onClick={() => setAdding(true)}>
-            <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
+            <BackIcon /> <span className="desktop-only">Alle Ideen</span>
           </button>
-
-          <section
-            id="sec-assumptions"
-            className="card section-card"
-            onBlur={onFocusLeave(() => flush(["assumptions"]))}
-          >
-            <h2>Annahmen</h2>
-            <p className="section-hint muted">
-              Was muss stimmen, damit die Idee funktioniert? Annahmen zu einem Abschnitt legst du
-              direkt dort an.
-            </p>
-            <AssumptionList {...assumptionProps(undefined)} />
-          </section>
-        </div>
-
-        <aside className="detail-aside">
-          <RatingCard
-            rating={draft.rating}
-            onLeave={() => flush(["rating"])}
-            onChange={(rating) => setField("rating", (i) => ({ ...i, rating }))}
+          <TitleInput
+            title={draft.title}
+            isTaken={(value) => taken.has(titleKey(value))}
+            onChange={(title) => setField("title", (i) => ({ ...i, title }))}
+            onLeave={() => flush(["title"])}
           />
-          <section className="card aside-card">
-            <h2>Exportieren</h2>
-            <p className="muted small">JSON zum Weiterbearbeiten in IdeaStorage.</p>
-            <div className="file-name">{ideaFileName(draft)}</div>
-            <button className="btn btn-dark" onClick={exportNow}>
-              Datei herunterladen
-            </button>
-          </section>
-          <HistoryCard idea={draft} />
-          <button type="button" className="delete-idea" onClick={() => setDeleting(true)}>
-            <TrashIcon width={16} height={16} /> Idee löschen
+          <label className="status-select">
+            <span className="muted small desktop-only">Status</span>
+            <select
+              className={`badge-${draft.status}`}
+              value={draft.status}
+              onChange={(e) => {
+                const status = valueOf(e) as IdeaStatus;
+                update("status", "status-changed", (i) => ({ ...i, status }), { immediate: true });
+              }}
+            >
+              {STATUS_ORDER.map((s) => (
+                <option key={s} value={s}>
+                  {STATUS_LABELS[s]}
+                </option>
+              ))}
+            </select>
+          </label>
+          <ColorPicker
+            value={draft.color ?? "blue"}
+            onChange={(color) =>
+              update("color", "updated", (i) => ({ ...i, color }), { immediate: true })
+            }
+          />
+          <SaveIndicator state={saveState} />
+          <button className="btn btn-primary" onClick={exportNow}>
+            <ExportIcon /> <span className="desktop-only">Exportieren</span>
           </button>
-        </aside>
-      </div>
-      {deleting && (
-        <Dialog title="Idee löschen?" onClose={() => setDeleting(false)}>
-          <p>
-            <strong>{draft.title}</strong> wird von diesem Gerät gelöscht. Das lässt sich nicht
-            rückgängig machen.
-          </p>
-          <p className="muted small">
-            Wer die Idee als Datei bekommen hat, behält seine Kopie. Willst du sie aufheben,{" "}
-            <button type="button" className="inline-link" onClick={exportNow}>
-              exportiere sie jetzt
+        </header>
+
+        <div className="detail">
+          <SectionNav
+            idea={draft}
+            collapsed={fold.collapsed}
+            onAdd={() => setAdding(true)}
+            onJump={(cardId) => {
+              fold.expand(cardId);
+              requestAnimationFrame(() =>
+                document.getElementById(cardId)?.scrollIntoView({ behavior: "smooth" }),
+              );
+            }}
+            onSetAll={(value) =>
+              fold.setAll(["sec-pitch", ...draft.sections.map((s) => `sec-${s.id}`)], value)
+            }
+          />
+
+          <div className="detail-main">
+            <SectionCard
+              id="sec-pitch"
+              title="Pitch"
+              hint="Die Idee in ein bis zwei Sätzen."
+              empty={!draft.pitch.trim()}
+              onLeave={() => flush(["pitch", "tags"])}
+              collapsed={fold.collapsed.has("sec-pitch")}
+              onToggle={() => fold.toggle("sec-pitch")}
+              summary={draft.pitch.trim() || "leer"}
+            >
+              <textarea
+                className="textarea"
+                rows={2}
+                value={draft.pitch}
+                maxLength={LIMITS.shortText}
+                aria-label="Pitch"
+                onChange={(e) => setField("pitch", (i) => ({ ...i, pitch: valueOf(e) }))}
+              />
+              <div className="section-body">
+                <TagInput
+                  tags={draft.tags}
+                  onChange={(tags) => setField("tags", (i) => ({ ...i, tags }))}
+                  placeholder="+ Schlagwort"
+                />
+              </div>
+            </SectionCard>
+
+            {draft.sections.map((section) => (
+              <SectionCard
+                key={section.id}
+                id={`sec-${section.id}`}
+                title={section.title}
+                hint={section.hint}
+                empty={!isSectionFilled(section)}
+                onLeave={() => flush([section.key, "assumptions"])}
+                onRemove={() => removeSectionNow(section)}
+                collapsed={fold.collapsed.has(`sec-${section.id}`)}
+                onToggle={() => fold.toggle(`sec-${section.id}`)}
+                summary={sectionSummary(section)}
+              >
+                <SectionEditor
+                  section={section}
+                  onChange={(content) =>
+                    setField(section.key, (i) => ({
+                      ...i,
+                      sections: i.sections.map((s) =>
+                        s.id === section.id ? { ...s, content } : s,
+                      ),
+                    }))
+                  }
+                />
+                <AssumptionList {...assumptionProps(section)} />
+              </SectionCard>
+            ))}
+
+            <button type="button" className="add-section" onClick={() => setAdding(true)}>
+              <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
             </button>
-            .
-          </p>
-          <div className="dialog-actions">
-            <button type="button" className="btn" onClick={() => setDeleting(false)} autoFocus>
-              Abbrechen
-            </button>
-            <button type="button" className="btn btn-danger" onClick={deleteNow}>
-              Endgültig löschen
-            </button>
+
+            <section
+              id="sec-assumptions"
+              className="card section-card"
+              onFocusOut={onFocusLeave(() => flush(["assumptions"]))}
+            >
+              <h2>Annahmen</h2>
+              <p className="section-hint muted">
+                Was muss stimmen, damit die Idee funktioniert? Annahmen zu einem Abschnitt legst du
+                direkt dort an.
+              </p>
+              <AssumptionList {...assumptionProps(undefined)} />
+            </section>
           </div>
-        </Dialog>
-      )}
-      {adding && (
-        <AddSectionDialog
-          existingKeys={new Set(draft.sections.map((s) => s.key))}
-          onAdd={addSection}
-          onClose={() => setAdding(false)}
-        />
-      )}
-    </div>
+
+          <aside className="detail-aside">
+            <RatingCard
+              rating={draft.rating}
+              onLeave={() => flush(["rating"])}
+              onChange={(rating) => setField("rating", (i) => ({ ...i, rating }))}
+            />
+            <section className="card aside-card">
+              <h2>Exportieren</h2>
+              <p className="muted small">JSON zum Weiterbearbeiten in IdeaStorage.</p>
+              <div className="file-name">{ideaFileName(draft)}</div>
+              <button className="btn btn-dark" onClick={exportNow}>
+                Datei herunterladen
+              </button>
+            </section>
+            <HistoryCard idea={draft} />
+            <button type="button" className="delete-idea" onClick={() => setDeleting(true)}>
+              <TrashIcon width={16} height={16} /> Idee löschen
+            </button>
+          </aside>
+        </div>
+        {deleting && (
+          <Dialog title="Idee löschen?" onClose={() => setDeleting(false)}>
+            <p>
+              <strong>{draft.title}</strong> wird von diesem Gerät gelöscht. Das lässt sich nicht
+              rückgängig machen.
+            </p>
+            <p className="muted small">
+              Wer die Idee als Datei bekommen hat, behält seine Kopie. Willst du sie aufheben,{" "}
+              <button type="button" className="inline-link" onClick={exportNow}>
+                exportiere sie jetzt
+              </button>
+              .
+            </p>
+            <div className="dialog-actions">
+              <button type="button" className="btn" onClick={() => setDeleting(false)} autofocus>
+                Abbrechen
+              </button>
+              <button type="button" className="btn btn-danger" onClick={deleteNow}>
+                Endgültig löschen
+              </button>
+            </div>
+          </Dialog>
+        )}
+        {adding && (
+          <AddSectionDialog
+            existingKeys={new Set(draft.sections.map((s) => s.key))}
+            onAdd={addSection}
+            onClose={() => setAdding(false)}
+          />
+        )}
+      </div>
+    </Guard>
   );
 }
 
@@ -413,10 +420,10 @@ function TitleInput({
         value={value}
         maxLength={LIMITS.title}
         aria-label="Titel"
-        aria-invalid={duplicate}
+        aria-invalid={String(duplicate)}
         aria-describedby={duplicate ? "title-error" : undefined}
         onChange={(e) => {
-          const next = e.target.value;
+          const next = valueOf(e);
           setValue(next);
           if (next.trim() && !isTaken(next)) onChange(next);
         }}
@@ -575,14 +582,7 @@ interface SectionCardProps {
   onToggle: () => void;
   /** Shown instead of the content while collapsed. */
   summary: string;
-  children: ReactNode;
-}
-
-/** Saves when focus leaves the card, not on every field change inside it. */
-function onFocusLeave(onLeave: () => unknown) {
-  return (e: FocusEvent<HTMLElement>) => {
-    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onLeave();
-  };
+  children: Child;
 }
 
 function SectionCard({
@@ -601,13 +601,17 @@ function SectionCard({
   const bodyId = `${id}-body`;
   const classes = ["card", "section-card", empty && "is-empty", collapsed && "is-collapsed"];
   return (
-    <section id={id} className={classes.filter(Boolean).join(" ")} onBlur={onFocusLeave(onLeave)}>
+    <section
+      id={id}
+      className={classes.filter(Boolean).join(" ")}
+      onFocusOut={onFocusLeave(onLeave)}
+    >
       <div className="section-head">
         <h2>
           <button
             type="button"
             className="section-toggle"
-            aria-expanded={!collapsed}
+            aria-expanded={String(!collapsed)}
             aria-controls={bodyId}
             onClick={onToggle}
           >
@@ -634,7 +638,7 @@ function SectionCard({
             type="button"
             className="btn btn-small"
             onClick={() => setConfirming(false)}
-            autoFocus
+            ref={focusOnMount}
           >
             Abbrechen
           </button>
@@ -719,7 +723,7 @@ function RatingCard({
     <section
       id="sec-rating"
       className={rating ? "card aside-card" : "card aside-card unrated"}
-      onBlur={onFocusLeave(onLeave)}
+      onFocusOut={onFocusLeave(onLeave)}
     >
       <div className="aside-head">
         <h2>Bewertung</h2>
@@ -737,7 +741,7 @@ function RatingCard({
             max={10}
             step={1}
             value={values[f.key]}
-            onChange={(e) => onChange({ ...values, [f.key]: Number(e.target.value) })}
+            onChange={(e) => onChange({ ...values, [f.key]: Number(valueOf(e)) })}
           />
         </label>
       ))}
@@ -786,7 +790,7 @@ function HistoryRow({
             <button
               type="button"
               className="history-count"
-              aria-expanded={open}
+              aria-expanded={String(open)}
               onClick={() => setOpen(!open)}
             >
               {entries.length}× {open ? "zuklappen" : "einzeln zeigen"}
@@ -855,7 +859,7 @@ function HistoryCard({ idea }: { idea: Idea }) {
             ))}
           </ol>
           <div className="dialog-actions">
-            <button type="button" className="btn" onClick={() => setDialog(false)} autoFocus>
+            <button type="button" className="btn" onClick={() => setDialog(false)} autofocus>
               Schließen
             </button>
           </div>

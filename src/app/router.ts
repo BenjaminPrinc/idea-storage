@@ -1,4 +1,4 @@
-import { useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "hono/jsx/dom";
 import { Id } from "../model/schema";
 
 /** Hash routes, because static hosting has no SPA fallback. */

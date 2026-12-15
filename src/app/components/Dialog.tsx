@@ -1,19 +1,26 @@
-import { useEffect, useRef, type ReactNode } from "react";
+import type { Child } from "hono/jsx";
+import { useLayoutEffect, useRef } from "hono/jsx/dom";
 
 interface Props {
   title: string;
   onClose?: () => void;
-  children: ReactNode;
+  children: Child;
   wide?: boolean;
 }
 
-/** Modal based on the native <dialog> element (focus trap and Esc for free). */
+/**
+ * Modal based on the native <dialog> element (focus trap and Esc for free).
+ * Mark the element to focus first with the native `autofocus` attribute.
+ */
 export function Dialog({ title, onClose, children, wide }: Props) {
   const ref = useRef<HTMLDialogElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const el = ref.current;
-    if (el && !el.open) el.showModal();
+    // The element may not be in the document yet, see focusOnMount.
+    queueMicrotask(() => {
+      if (el?.isConnected && !el.open) el.showModal();
+    });
     return () => el?.close();
   }, []);
 
@@ -22,7 +29,7 @@ export function Dialog({ title, onClose, children, wide }: Props) {
       ref={ref}
       className={wide ? "dialog dialog-wide" : "dialog"}
       aria-label={title}
-      onCancel={(e) => {
+      onCancel={(e: Event) => {
         e.preventDefault();
         onClose?.();
       }}

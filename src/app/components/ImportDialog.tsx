@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useState } from "hono/jsx/dom";
 import type { Author } from "../../model/schema";
+import { focusOnMount } from "../dom";
 import {
   DECISION_LABELS,
   applyImport,
@@ -97,7 +98,7 @@ export function ImportDialog({ plan, author, onClose }: Props) {
 
       <div className="dialog-actions">
         {outcomes || !actionable ? (
-          <button className="btn btn-primary" onClick={onClose} autoFocus>
+          <button className="btn btn-primary" onClick={onClose} autofocus ref={focusOnMount}>
             Schließen
           </button>
         ) : (
