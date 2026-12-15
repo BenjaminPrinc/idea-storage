@@ -2,7 +2,7 @@
 node_modules/
 dist/
 dev-dist/
-package-lock.json
+deno.lock
 schema/
 examples/
 src/model/
