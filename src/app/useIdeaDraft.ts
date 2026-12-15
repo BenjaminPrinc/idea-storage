@@ -2,6 +2,7 @@ import { useLiveQuery } from "dexie-react-hooks";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { commit } from "../model/logic";
 import type { Author, HistoryAction, Idea } from "../model/schema";
+import { pruneAssumptionLinks } from "./catalog";
 import { db, saveIdea } from "./db";
 
 /** Fallback save after this much idle time; leaving a section saves at once. */
@@ -12,32 +13,48 @@ export type SaveState =
 
 export type Recipe = (idea: Idea) => Idea;
 
-/** Value a commit target refers to: a section (by key) or a top-level field. */
-function targetValue(idea: Idea, target: string): string {
-  const section = idea.sections.find((s) => s.key === target);
-  const value = section ? section.content : (idea as Record<string, unknown>)[target];
-  return JSON.stringify(value ?? null);
-}
-
 const FIELDS = ["title", "pitch", "tags", "rating", "status", "color"] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (t: string): t is Field => (FIELDS as readonly string[]).includes(t);
 
-/** Copies the given targets from `from` onto `base`. */
+const sectionByKey = (idea: Idea, key: string) => idea.sections.find((s) => s.key === key);
+
+/** Value a commit target refers to: a top-level field or a section (by key). */
+function targetValue(idea: Idea, target: string): string {
+  const value = isField(target) ? idea[target] : sectionByKey(idea, target)?.content;
+  return JSON.stringify(value ?? null);
+}
+
+/**
+ * Copies the given targets from `from` onto `base`. Section targets also
+ * cover structure: a section only in `from` is inserted at the same place,
+ * one only in `base` is removed.
+ */
 function applyTargets(base: Idea, from: Idea, targets: string[]): Idea {
   let next = base;
   for (const t of targets) {
     if (isField(t)) {
       next = { ...next, [t]: from[t] };
-    } else if (from.sections.some((s) => s.key === t) && next.sections.some((s) => s.key === t)) {
-      const section = from.sections.find((s) => s.key === t)!;
-      next = { ...next, sections: next.sections.map((s) => (s.key === t ? section : s)) };
-    } else {
-      // Unknown target (e.g. a future section add/remove): take the whole draft.
-      return { ...from, revision: base.revision, updatedAt: base.updatedAt, history: base.history };
+      continue;
+    }
+    const incoming = sectionByKey(from, t);
+    const existing = sectionByKey(next, t);
+    if (incoming && existing) {
+      next = { ...next, sections: next.sections.map((s) => (s.key === t ? incoming : s)) };
+    } else if (incoming) {
+      // Insert after the nearest preceding section that also exists in next.
+      const before = from.sections.slice(0, from.sections.indexOf(incoming)).reverse();
+      const anchor = before.find((s) => sectionByKey(next, s.key));
+      const at = anchor ? next.sections.findIndex((s) => s.key === anchor.key) + 1 : 0;
+      next = {
+        ...next,
+        sections: [...next.sections.slice(0, at), incoming, ...next.sections.slice(at)],
+      };
+    } else if (existing) {
+      next = { ...next, sections: next.sections.filter((s) => s.key !== t) };
     }
   }
-  return next;
+  return pruneAssumptionLinks(next);
 }
 
 /**
@@ -127,7 +144,9 @@ export function useIdeaDraft(id: string, author: Author) {
 
     if (!result.ok) {
       for (const [target, action] of batch) {
-        if (!pending.current.has(target)) pending.current.set(target, action);
+        // Structural actions win over earlier edits of the same section.
+        const structural = action === "section-added" || action === "section-removed";
+        if (structural || !pending.current.has(target)) pending.current.set(target, action);
       }
       setSaveState({ kind: "error", message: result.message });
       return null;

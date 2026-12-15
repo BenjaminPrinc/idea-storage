@@ -1,4 +1,5 @@
 import type { Assumption, HistoryEntry, Idea, IdeaStatus } from "../model/schema";
+import { catalogTitle } from "./catalog";
 
 export const STATUS_LABELS: Record<IdeaStatus, string> = {
   new: "Neu",
@@ -130,7 +131,10 @@ const FIELD_LABELS: Record<string, string> = {
 /** "hat Wettbewerb geändert" for a history entry (author name not included). */
 export function describeHistory(entry: HistoryEntry, idea: Idea): string {
   const section = idea.sections.find((s) => s.key === entry.target);
-  const target = section?.title ?? (entry.target ? FIELD_LABELS[entry.target] : undefined);
+  const target =
+    section?.title ??
+    catalogTitle(entry.target) ??
+    (entry.target ? FIELD_LABELS[entry.target] : undefined);
   switch (entry.action) {
     case "created":
       return "hat die Idee angelegt";

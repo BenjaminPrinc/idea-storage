@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FocusEvent, type ReactNode } from "react";
-import { iceScore, isSectionFilled } from "../../model/logic";
+import { iceScore, isSectionFilled, sectionFromDefinition } from "../../model/logic";
 import {
   LIMITS,
   type Assumption,
@@ -9,9 +9,19 @@ import {
   type IdeaStatus,
   type Section,
   type SectionContent,
+  type SectionDefinition,
 } from "../../model/schema";
+import { insertSection, removeSection } from "../catalog";
+import { AddSectionDialog } from "../components/AddSectionDialog";
 import { ColorPicker } from "../components/ColorPicker";
-import { BackIcon, CheckIcon, CircleIcon, ExportIcon } from "../components/Icons";
+import {
+  BackIcon,
+  CheckIcon,
+  CircleIcon,
+  ExportIcon,
+  PlusIcon,
+  TrashIcon,
+} from "../components/Icons";
 import {
   ASSUMPTION_LABELS,
   STATUS_LABELS,
@@ -38,6 +48,20 @@ const ADD_LABELS: Record<string, string> = {
   "use-cases": "Use-Case hinzufügen",
   competition: "Alternative hinzufügen",
   "open-questions": "Frage hinzufügen",
+  revenue: "Einnahmequelle hinzufügen",
+  costs: "Posten hinzufügen",
+  channels: "Kanal hinzufügen",
+  risks: "Risiko hinzufügen",
+  metrics: "Kennzahl hinzufügen",
+  "next-steps": "Schritt hinzufügen",
+  team: "Rolle hinzufügen",
+};
+
+/** List sections whose entries can be ticked off. */
+const CHECKABLE = new Set(["next-steps"]);
+
+const CARD_PLACEHOLDERS: Record<string, { label: string; text: string }> = {
+  team: { label: "Rolle", text: "Was wird gebraucht, wer bringt es ein?" },
 };
 
 const DEFAULT_RATING: IceRating = { model: "ice", impact: 5, confidence: 5, ease: 5 };
@@ -49,6 +73,7 @@ interface Props {
 
 export function Detail({ id, author }: Props) {
   const { stored, draft, saveState, update, flush } = useIdeaDraft(id, author);
+  const [adding, setAdding] = useState(false);
 
   if (stored === undefined) return null;
   if (stored === null) {
@@ -71,6 +96,27 @@ export function Detail({ id, author }: Props) {
   };
 
   const setField = (target: string, recipe: Recipe) => update(target, "updated", recipe);
+
+  const addSection = (def: SectionDefinition) => {
+    const section = sectionFromDefinition(def);
+    // Not immediate: saved when focus leaves the new section or after idle
+    // time, so adding and removing it right away leaves no history entry.
+    update(def.key, "section-added", (i) => ({
+      ...i,
+      sections: insertSection(i.sections, section),
+    }));
+    setAdding(false);
+    requestAnimationFrame(() =>
+      document
+        .getElementById(`sec-${section.id}`)
+        ?.scrollIntoView({ behavior: "smooth", block: "center" }),
+    );
+  };
+
+  const removeSectionNow = (section: Section) =>
+    update(section.key, "section-removed", (i) => removeSection(i, section.id), {
+      immediate: true,
+    });
 
   return (
     <div className={`detail-page accent-${draft.color ?? "blue"}`}>
@@ -117,7 +163,7 @@ export function Detail({ id, author }: Props) {
       </header>
 
       <div className="detail">
-        <SectionNav idea={draft} />
+        <SectionNav idea={draft} onAdd={() => setAdding(true)} />
 
         <div className="detail-main">
           <SectionCard
@@ -152,6 +198,7 @@ export function Detail({ id, author }: Props) {
               hint={section.hint}
               empty={!isSectionFilled(section)}
               onLeave={() => flush([section.key])}
+              onRemove={() => removeSectionNow(section)}
             >
               <SectionEditor
                 section={section}
@@ -165,6 +212,10 @@ export function Detail({ id, author }: Props) {
               <Assumptions items={draft.assumptions.filter((a) => a.sectionId === section.id)} />
             </SectionCard>
           ))}
+
+          <button type="button" className="add-section" onClick={() => setAdding(true)}>
+            <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
+          </button>
 
           <UnlinkedAssumptions idea={draft} />
         </div>
@@ -186,6 +237,13 @@ export function Detail({ id, author }: Props) {
           <HistoryCard idea={draft} />
         </aside>
       </div>
+      {adding && (
+        <AddSectionDialog
+          existingKeys={new Set(draft.sections.map((s) => s.key))}
+          onAdd={addSection}
+          onClose={() => setAdding(false)}
+        />
+      )}
     </div>
   );
 }
@@ -247,7 +305,7 @@ function SaveIndicator({ state }: { state: SaveState }) {
   }
 }
 
-function SectionNav({ idea }: { idea: Idea }) {
+function SectionNav({ idea, onAdd }: { idea: Idea; onAdd: () => void }) {
   const entries: { id: string; label: string; filled: boolean }[] = [
     { id: "sec-pitch", label: "Pitch", filled: idea.pitch.trim().length > 0 },
     ...idea.sections.map((s) => ({
@@ -277,6 +335,9 @@ function SectionNav({ idea }: { idea: Idea }) {
           </li>
         ))}
       </ul>
+      <button type="button" className="add-section add-section-nav" onClick={onAdd}>
+        <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
+      </button>
     </nav>
   );
 }
@@ -287,6 +348,8 @@ interface SectionCardProps {
   hint?: string;
   empty: boolean;
   onLeave: () => unknown;
+  /** Present for removable sections (not for the pitch). */
+  onRemove?: () => void;
   children: ReactNode;
 }
 
@@ -297,14 +360,44 @@ function onFocusLeave(onLeave: () => unknown) {
   };
 }
 
-function SectionCard({ id, title, hint, empty, onLeave, children }: SectionCardProps) {
+function SectionCard({ id, title, hint, empty, onLeave, onRemove, children }: SectionCardProps) {
+  const [confirming, setConfirming] = useState(false);
   return (
     <section
       id={id}
       className={empty ? "card section-card is-empty" : "card section-card"}
       onBlur={onFocusLeave(onLeave)}
     >
-      <h2>{title}</h2>
+      <div className="section-head">
+        <h2>{title}</h2>
+        {onRemove && (
+          <button
+            type="button"
+            className="icon-btn section-remove"
+            aria-label={`${title} entfernen`}
+            title="Abschnitt entfernen"
+            onClick={() => (empty ? onRemove() : setConfirming(true))}
+          >
+            <TrashIcon width={16} height={16} />
+          </button>
+        )}
+      </div>
+      {confirming && onRemove && (
+        <div className="confirm-bar" role="alert">
+          <span>Der Inhalt dieses Abschnitts geht verloren.</span>
+          <button
+            type="button"
+            className="btn btn-small"
+            onClick={() => setConfirming(false)}
+            autoFocus
+          >
+            Abbrechen
+          </button>
+          <button type="button" className="btn btn-small btn-danger" onClick={onRemove}>
+            Entfernen
+          </button>
+        </div>
+      )}
       {hint && (
         <p className="section-hint muted">
           {empty && "Noch leer. "}
@@ -329,9 +422,23 @@ function SectionEditor({
     case "text":
       return <TextEditor content={c} onChange={onChange} />;
     case "list":
-      return <ListEditor content={c} onChange={onChange} addLabel={addLabel} />;
+      return (
+        <ListEditor
+          content={c}
+          onChange={onChange}
+          addLabel={addLabel}
+          checkable={CHECKABLE.has(section.key)}
+        />
+      );
     case "cards":
-      return <CardsEditor content={c} onChange={onChange} addLabel={addLabel} />;
+      return (
+        <CardsEditor
+          content={c}
+          onChange={onChange}
+          addLabel={addLabel}
+          placeholders={CARD_PLACEHOLDERS[section.key]}
+        />
+      );
     case "tags":
       return <TagsEditor content={c} onChange={onChange} />;
     case "table":

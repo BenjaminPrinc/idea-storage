@@ -100,18 +100,25 @@ export function TextEditor({ content, onChange }: EditorProps<"text">) {
   );
 }
 
+/**
+ * A checkbox is shown for entries that have a `done` field. New entries get
+ * one when the section is checkable or already uses it, so the receiver of a
+ * file sees the same thing without knowing our section keys.
+ */
 export function ListEditor({
   content,
   onChange,
   addLabel = "Eintrag hinzufügen",
-}: EditorProps<"list">) {
+  checkable = false,
+}: EditorProps<"list"> & { checkable?: boolean }) {
   const [focusId, setFocusId] = useState<string | null>(null);
   const items = content.items;
+  const withDone = checkable || items.some((it) => it.done !== undefined);
   const set = (next: typeof items) => onChange({ ...content, items: next });
   const add = () => {
     const id = crypto.randomUUID();
     setFocusId(id);
-    set([...items, { id, text: "" }]);
+    set([...items, withDone ? { id, text: "", done: false } : { id, text: "" }]);
   };
 
   return (
@@ -121,13 +128,29 @@ export function ListEditor({
           {items.map((item, i) => (
             <li
               key={item.id}
-              className="list-item"
+              className={item.done ? "list-item is-done" : "list-item"}
               onBlur={removeIfEmptyOnLeave(
                 () => blank(item.text),
                 () => set(items.filter((it) => it.id !== item.id)),
               )}
             >
-              <span className="list-number">{i + 1}</span>
+              {item.done !== undefined ? (
+                <input
+                  type="checkbox"
+                  className="list-check"
+                  checked={item.done}
+                  aria-label={`Eintrag ${i + 1} erledigt`}
+                  onChange={(e) =>
+                    set(
+                      items.map((it) =>
+                        it.id === item.id ? { ...it, done: e.target.checked } : it,
+                      ),
+                    )
+                  }
+                />
+              ) : (
+                <span className="list-number">{i + 1}</span>
+              )}
               <textarea
                 className="input-plain grow"
                 rows={1}
@@ -164,7 +187,8 @@ export function CardsEditor({
   content,
   onChange,
   addLabel = "Karte hinzufügen",
-}: EditorProps<"cards">) {
+  placeholders = { label: "Wer?", text: "In welcher Situation?" },
+}: EditorProps<"cards"> & { placeholders?: { label: string; text: string } }) {
   const [focusId, setFocusId] = useState<string | null>(null);
   const items = content.items;
   const set = (next: typeof items) => onChange({ ...content, items: next });
@@ -190,7 +214,7 @@ export function CardsEditor({
                   value={item.label}
                   maxLength={LIMITS.name}
                   autoFocus={item.id === focusId}
-                  placeholder="Wer?"
+                  placeholder={placeholders.label}
                   aria-label={`Bezeichnung ${i + 1}`}
                   onChange={(e) => patch(item.id, { label: e.target.value })}
                 />
@@ -205,7 +229,7 @@ export function CardsEditor({
                 className="textarea"
                 value={item.text}
                 maxLength={LIMITS.shortText}
-                placeholder="In welcher Situation?"
+                placeholder={placeholders.text}
                 aria-label={`Beschreibung ${i + 1}`}
                 onChange={(e) => patch(item.id, { text: e.target.value })}
               />

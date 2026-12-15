@@ -30,6 +30,11 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
   "keep both" copy gets a new id and an `imported` entry.
 - **Untrusted input:** no `dangerouslySetInnerHTML`, no `innerHTML`, no URLs built from file
   data. Text is rendered as JSX text only. Check `file.size` before reading files.
+- **Accent colors** come only from the `AccentColor` enum and are applied as `.accent-<key>`
+  classes. Never put values from a file into `style`.
+- **Sections:** optional sections come from `SECTION_CATALOG` (`src/model/templates.ts`) and are
+  inserted in catalog order (`src/app/catalog.ts`). Removing a section must also drop
+  `assumption.sectionId` links to it (`removeSection`, `pruneAssumptionLinks`).
 - UI texts in German, code and comments in English.
 - Hash routing and `base: "./"` so the build works under any path.
 
@@ -44,8 +49,7 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - Markdown export (`.md`, read-only, see FORMAT.md; no Markdown import in format v1)
 - Vorlagen (template management beyond `STANDARD_TEMPLATE`)
 - Archiv view (e.g. discarded ideas hidden from the main list)
-- Abschnitt hinzufügen/entfernen (`section-added` / `section-removed`; removing must clear
-  `assumption.sectionId` pointing at it, otherwise validation fails)
+- Jump bar for sections on mobile
 - Edit assumptions (currently read-only)
 - Delete an idea
 - ESLint: `typescript-eslint` does not support TypeScript 7 yet (peer `<6.1`), add when it does

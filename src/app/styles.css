@@ -1258,3 +1258,129 @@ tr:focus-within .row-actions {
 .color-option[aria-checked="true"] {
   border-color: var(--text);
 }
+
+/* ---------- Section catalog ---------- */
+
+.section-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.section-head h2 {
+  flex: 1;
+}
+.section-remove {
+  opacity: 0.4;
+}
+.section-card:hover .section-remove,
+.section-remove:focus-visible {
+  opacity: 1;
+}
+.confirm-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 12px;
+  padding: 10px 14px;
+  border-radius: 10px;
+  background: var(--danger-soft);
+  color: var(--danger);
+  font-size: 14px;
+}
+.confirm-bar span {
+  flex: 1;
+  min-width: 180px;
+}
+.btn-danger {
+  background: var(--danger);
+  border-color: var(--danger);
+  color: #fff;
+}
+.btn-danger:hover {
+  background: #931f18;
+}
+.add-section {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 14px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--text-muted);
+  font-weight: 500;
+}
+.add-section:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--surface);
+}
+.add-section-nav {
+  margin-top: 16px;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+}
+
+.catalog {
+  display: grid;
+  gap: 18px;
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  margin: 0 -4px;
+  padding: 0 4px;
+}
+.catalog-group h3 {
+  margin-bottom: 8px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+.catalog-group ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.catalog-item {
+  display: grid;
+  gap: 2px;
+  width: 100%;
+  height: 100%;
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--surface);
+  text-align: left;
+}
+.catalog-item:hover:not(:disabled) {
+  border-color: var(--primary);
+}
+.catalog-item:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.catalog-item-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.list-check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  margin: 0 3px;
+  accent-color: var(--primary);
+}
+.list-item.is-done textarea {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}

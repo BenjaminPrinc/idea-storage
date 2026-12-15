@@ -94,3 +94,9 @@ export const DownIcon = (p: IconProps) => (
     <path d="m6 9 6 6 6-6" />
   </Base>
 );
+
+export const TrashIcon = (p: IconProps) => (
+  <Base {...p}>
+    <path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3" />
+  </Base>
+);
