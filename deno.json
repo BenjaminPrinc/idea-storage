@@ -1,0 +1,42 @@
+{
+  "license": "MIT",
+  "nodeModulesDir": "auto",
+  "unstable": ["sloppy-imports"],
+  "tasks": {
+    "dev": "deno run -A npm:vite",
+    "build": "deno task typecheck && deno run -A npm:vite build",
+    "preview": "deno run -A npm:vite preview",
+    "check": "deno run --allow-read --allow-write=schema scripts/check.ts",
+    "typecheck": "deno check src scripts tests vite.config.ts pwa-assets.config.ts playwright.config.ts",
+    "format": "deno run -A npm:prettier --write .",
+    "format:check": "deno run -A npm:prettier --check .",
+    "generate-pwa-assets": "deno run -A npm:@vite-pwa/assets-generator/pwa-assets-generator",
+    "test:e2e": "deno run -A npm:@playwright/test/cli test"
+  },
+  "imports": {
+    "@playwright/test": "npm:@playwright/test@^1.66.0",
+    "@types/react": "npm:@types/react@^19.3.4",
+    "@types/react-dom": "npm:@types/react-dom@^19.3.0",
+    "@vite-pwa/assets-generator": "npm:@vite-pwa/assets-generator@^2.0.0",
+    "@vitejs/plugin-react": "npm:@vitejs/plugin-react@^6.3.1",
+    "dexie": "npm:dexie@^4.4.7",
+    "dexie-react-hooks": "npm:dexie-react-hooks@^4.4.0",
+    "prettier": "npm:prettier@^3.10.3",
+    "react": "npm:react@^19.3.1",
+    "react-dom": "npm:react-dom@^19.3.1",
+    "vite": "npm:vite@^8.4.3",
+    "vite-plugin-pwa": "npm:vite-plugin-pwa@^2.0.0",
+    "workbox-window": "npm:workbox-window@^7.4.1",
+    "zod": "npm:zod@^4.6.7"
+  },
+  "compilerOptions": {
+    "jsx": "react-jsx",
+    "jsxImportSource": "react",
+    "lib": ["ES2022", "DOM", "DOM.Iterable", "deno.ns"],
+    "types": ["vite/client", "vite-plugin-pwa/client"],
+    "strict": true,
+    "noFallthroughCasesInSwitch": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true
+  }
+}

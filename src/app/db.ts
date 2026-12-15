@@ -1,4 +1,4 @@
-import Dexie, { type EntityTable } from "dexie";
+import { Dexie, type EntityTable } from "dexie";
 import { compareForImport } from "../model/logic";
 import { Idea, type Idea as IdeaType } from "../model/schema";
 
