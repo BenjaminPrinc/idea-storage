@@ -1,0 +1,14 @@
+.git
+.github
+.claude
+.vscode
+node_modules
+dist
+docs
+test-results
+playwright-report
+blob-report
+.env
+.env.*
+*.local
+*.log
