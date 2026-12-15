@@ -14,6 +14,7 @@ IdeaFile                      envelope, kind "idea" or "collection"
 └─ idea | ideas[]
    Idea
    ├─ id (UUID), title, pitch, status, tags
+   ├─ color?             accent color from a fixed palette (blue, teal, green, …)
    ├─ createdAt, updatedAt, revision
    ├─ origin?            template it was created from (informational)
    ├─ sections[]         self-describing: id, key, title, hint, content

@@ -54,6 +54,12 @@ export const Author = z
 
 export const IdeaStatus = z.enum(["new", "review", "pursued", "discarded"]);
 
+/**
+ * Accent color of an idea. A fixed palette instead of free CSS values, so a
+ * file can neither break the contrast nor inject anything into styles.
+ */
+export const AccentColor = z.enum(["blue", "teal", "green", "amber", "orange", "red", "pink", "violet", "slate"]);
+
 // ---------------------------------------------------------------------------
 // Section content: one variant per section type
 // ---------------------------------------------------------------------------
@@ -180,6 +186,8 @@ export const Idea = z
     title: Title,
     pitch: ShortText,
     status: IdeaStatus,
+    /** Optional accent color; missing means the default (blue). */
+    color: AccentColor.optional(),
     tags: z.array(Name).max(LIMITS.tags),
     createdAt: Timestamp,
     updatedAt: Timestamp,
@@ -271,6 +279,7 @@ export const Template = z
 
 export type Author = z.infer<typeof Author>;
 export type IdeaStatus = z.infer<typeof IdeaStatus>;
+export type AccentColor = z.infer<typeof AccentColor>;
 export type Section = z.infer<typeof Section>;
 export type SectionContent = z.infer<typeof SectionContent>;
 export type Assumption = z.infer<typeof Assumption>;

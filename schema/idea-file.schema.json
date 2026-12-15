@@ -71,6 +71,20 @@
                 "discarded"
               ]
             },
+            "color": {
+              "type": "string",
+              "enum": [
+                "blue",
+                "teal",
+                "green",
+                "amber",
+                "orange",
+                "red",
+                "pink",
+                "violet",
+                "slate"
+              ]
+            },
             "tags": {
               "maxItems": 30,
               "type": "array",
@@ -591,6 +605,20 @@
                   "review",
                   "pursued",
                   "discarded"
+                ]
+              },
+              "color": {
+                "type": "string",
+                "enum": [
+                  "blue",
+                  "teal",
+                  "green",
+                  "amber",
+                  "orange",
+                  "red",
+                  "pink",
+                  "violet",
+                  "slate"
                 ]
               },
               "tags": {
