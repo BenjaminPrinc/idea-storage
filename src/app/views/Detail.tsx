@@ -285,15 +285,15 @@ export function Detail({ id, author, taken }: Props) {
             rückgängig machen.
           </p>
           <p className="muted small">
-            Wer die Idee als Datei bekommen hat, behält seine Kopie. Exportiere sie vorher, wenn du
-            sie aufheben willst.
+            Wer die Idee als Datei bekommen hat, behält seine Kopie. Willst du sie aufheben,{" "}
+            <button type="button" className="inline-link" onClick={exportNow}>
+              exportiere sie jetzt
+            </button>
+            .
           </p>
           <div className="dialog-actions">
             <button type="button" className="btn" onClick={() => setDeleting(false)} autoFocus>
               Abbrechen
-            </button>
-            <button type="button" className="btn" onClick={exportNow}>
-              <ExportIcon /> Exportieren
             </button>
             <button type="button" className="btn btn-danger" onClick={deleteNow}>
               Endgültig löschen
