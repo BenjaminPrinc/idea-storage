@@ -24,7 +24,8 @@ export default defineConfig({
   ],
   // Tests run against the production build, so the service worker is real.
   webServer: {
-    command: `deno task build && deno task preview --port ${PORT} --strictPort`,
+    command: "deno task build && deno task start",
+    env: { PORT: String(PORT) },
     url: `http://localhost:${PORT}/`,
     reuseExistingServer: false,
     timeout: 120_000,

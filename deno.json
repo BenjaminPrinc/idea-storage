@@ -5,15 +5,16 @@
   "tasks": {
     "dev": "deno run -A npm:vite",
     "build": "deno task typecheck && deno run -A npm:vite build",
-    "preview": "deno run -A npm:vite preview",
+    "start": "deno run --allow-net --allow-read=dist --allow-env=HOST,PORT server/main.ts",
     "check": "deno run --allow-read --allow-write=schema scripts/check.ts",
-    "typecheck": "deno check src scripts tests vite.config.ts pwa-assets.config.ts playwright.config.ts",
+    "typecheck": "deno check src server scripts tests vite.config.ts pwa-assets.config.ts playwright.config.ts",
     "format": "deno run -A npm:prettier --write .",
     "format:check": "deno run -A npm:prettier --check .",
     "generate-pwa-assets": "deno run -A npm:@vite-pwa/assets-generator/pwa-assets-generator",
     "test:e2e": "deno run -A npm:@playwright/test/cli test"
   },
   "imports": {
+    "@hono/deno": "npm:@hono/deno@^1.0.5",
     "@playwright/test": "npm:@playwright/test@^1.66.0",
     "@vite-pwa/assets-generator": "npm:@vite-pwa/assets-generator@^2.0.0",
     "dexie": "npm:dexie@^4.4.7",
