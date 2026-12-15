@@ -294,7 +294,6 @@ button {
 
 .overview {
   padding: 44px 48px 64px;
-  max-width: 1240px;
   width: 100%;
 }
 .overview-header {
@@ -526,6 +525,11 @@ button {
 
 /* ---------- Detail ---------- */
 
+.detail-page {
+  --detail-max: 1800px;
+  --detail-pad: 40px;
+}
+/* Full-width bar whose content lines up with the centered .detail below. */
 .detail-header {
   position: sticky;
   top: 0;
@@ -533,7 +537,7 @@ button {
   display: flex;
   align-items: center;
   gap: 16px;
-  padding: 14px 40px;
+  padding: 14px max(var(--detail-pad), calc((100% - var(--detail-max)) / 2 + var(--detail-pad)));
   border-bottom: 1px solid var(--border);
   background: var(--surface);
 }
@@ -606,8 +610,10 @@ button {
   grid-template-columns: 200px minmax(0, 1fr) 320px;
   gap: 32px;
   align-items: start;
-  max-width: 1440px;
-  padding: 32px 40px 80px;
+  width: 100%;
+  max-width: var(--detail-max);
+  margin-inline: auto;
+  padding: 32px var(--detail-pad) 80px;
 }
 .section-nav {
   position: sticky;
