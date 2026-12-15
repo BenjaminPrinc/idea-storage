@@ -1,0 +1,128 @@
+{
+  "$schema": "../schema/idea-file.schema.json",
+  "format": "ideenbank",
+  "formatVersion": 1,
+  "kind": "idea",
+  "exportedAt": "2026-12-13T18:40:00+01:00",
+  "exportedBy": { "id": "56413029-3238-4ad6-b538-d44f0ff685c4", "name": "Lukas" },
+  "idea": {
+    "id": "57f7d416-98c9-43ec-960c-702a9a6cd14c",
+    "title": "Regionale Gemüsekiste",
+    "pitch": "Wöchentliche Lieferung von saisonalem Gemüse direkt von Höfen aus dem Umland an Haushalte in der Stadt.",
+    "status": "review",
+    "tags": ["lebensmittel", "abo"],
+    "createdAt": "2026-11-28T20:15:00+01:00",
+    "updatedAt": "2026-12-13T18:35:00+01:00",
+    "revision": 4,
+    "origin": { "templateId": "standard", "templateVersion": 1 },
+    "sections": [
+      {
+        "id": "5aeadd64-c152-41d7-833e-e59c3bb8f4a4",
+        "key": "features",
+        "title": "Hauptfunktionen",
+        "hint": "Was muss das Produkt können, damit es jemand nutzt?",
+        "content": {
+          "type": "list",
+          "items": [
+            { "id": "f71828f5-3a85-4f4c-8708-bbe2e7a7c490", "text": "Abo mit wöchentlicher oder zweiwöchentlicher Lieferung" },
+            { "id": "d625513e-01b8-45cb-892a-ba54074b4b51", "text": "Kiste pro Woche anpassen oder pausieren" },
+            { "id": "e110af85-21b8-4561-9590-9ed108191c62", "text": "Herkunft jedes Produkts mit Infos zum Hof" }
+          ]
+        }
+      },
+      {
+        "id": "abe2a343-b3aa-490b-955a-e464f6bf3619",
+        "key": "use-cases",
+        "title": "Use-Cases",
+        "hint": "Wer nutzt es in welcher Situation?",
+        "content": {
+          "type": "cards",
+          "items": [
+            { "id": "af178f1d-82cd-4fe0-823d-1ede448089d4", "label": "Kundin", "text": "Berufstätige Familie bestellt einmal und bekommt jede Woche frisches Gemüse ohne Einkaufsweg." },
+            { "id": "4078b8b4-ed93-43d7-a48e-ec014fa16439", "label": "Hof", "text": "Ein Hof verkauft seine Ernte planbar an feste Abnehmer statt über Zwischenhändler." }
+          ]
+        }
+      },
+      {
+        "id": "83d18d03-ac5e-46e6-9d87-df2e222c5c38",
+        "key": "target-group",
+        "title": "Zielgruppe",
+        "hint": "Für wen genau ist es gedacht?",
+        "content": {
+          "type": "tags",
+          "tags": ["Familien in der Stadt", "Berufstätige 25 bis 45", "Wert auf Regionalität"]
+        }
+      },
+      {
+        "id": "6d507042-84b7-484b-af10-b4d6e6d6e4c2",
+        "key": "competition",
+        "title": "Wettbewerb",
+        "hint": "Was nutzen die Leute heute stattdessen?",
+        "content": {
+          "type": "table",
+          "columns": [
+            { "id": "name", "label": "Alternative" },
+            { "id": "strength", "label": "Stärke" },
+            { "id": "weakness", "label": "Schwäche" }
+          ],
+          "rows": [
+            { "id": "6b98ed4b-aa39-4cea-9112-7e6abcf1e78c", "cells": { "name": "Supermarkt-Lieferdienste", "strength": "Großes Sortiment, schnelle Lieferung", "weakness": "Herkunft oft unklar" } },
+            { "id": "d5758e0a-23d5-4405-8fa3-6ca49611af3f", "cells": { "name": "Kochbox-Abos", "strength": "Rezepte inklusive, bekannte Marken", "weakness": "Teurer, viel Verpackung" } },
+            { "id": "a82d2d48-9a0d-43a7-9adf-8c60c17895e0", "cells": { "name": "Bauernmarkt und Hofladen", "strength": "Direkter Kontakt, hohe Frische", "weakness": "Feste Öffnungszeiten, Anfahrt nötig" } }
+          ]
+        }
+      },
+      {
+        "id": "b761e49f-72b7-40cd-9cc4-35813097c147",
+        "key": "open-questions",
+        "title": "Offene Fragen",
+        "hint": "Was müsst ihr klären, bevor ihr weitermacht?",
+        "content": { "type": "list", "items": [] }
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "475a02d1-0fff-4f8c-ae23-f1c110e9dc2e",
+        "text": "Die Zielgruppe zahlt für Regionalität einen Aufpreis.",
+        "status": "untested",
+        "sectionId": "83d18d03-ac5e-46e6-9d87-df2e222c5c38"
+      }
+    ],
+    "rating": { "model": "ice", "impact": 7, "confidence": 5, "ease": 8 },
+    "history": [
+      {
+        "id": "8ed4e700-2a0c-49f6-9fe8-c9c2f7485054",
+        "revision": 1,
+        "at": "2026-11-28T20:15:00+01:00",
+        "author": { "id": "8901d766-93b2-48d0-93bc-4f719c538b86", "name": "Ben" },
+        "action": "created"
+      },
+      {
+        "id": "929317b5-d4d9-454c-913f-8dd5779ed9a1",
+        "revision": 2,
+        "at": "2026-11-28T20:40:00+01:00",
+        "author": { "id": "8901d766-93b2-48d0-93bc-4f719c538b86", "name": "Ben" },
+        "action": "updated",
+        "target": "features"
+      },
+      {
+        "id": "bd5e3a76-93df-4c7e-8ac5-a638fb927b26",
+        "revision": 3,
+        "at": "2026-12-11T19:05:00+01:00",
+        "author": { "id": "8901d766-93b2-48d0-93bc-4f719c538b86", "name": "Ben" },
+        "action": "updated",
+        "target": "target-group",
+        "summary": "Zielgruppe auf Familien in der Stadt eingegrenzt"
+      },
+      {
+        "id": "c73dc835-5a9e-439c-93e3-14acc16c78cb",
+        "revision": 4,
+        "at": "2026-12-13T18:35:00+01:00",
+        "author": { "id": "56413029-3238-4ad6-b538-d44f0ff685c4", "name": "Lukas" },
+        "action": "updated",
+        "target": "competition",
+        "summary": "Kochbox-Abos und Bauernmarkt ergänzt"
+      }
+    ]
+  }
+}
