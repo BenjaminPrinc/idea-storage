@@ -27,6 +27,7 @@ import {
 } from "../components/Icons";
 import {
   ASSUMPTION_LABELS,
+  shorten,
   STATUS_LABELS,
   STATUS_ORDER,
   describeHistory,
@@ -49,6 +50,7 @@ import {
   TextEditor,
 } from "../sections/editors";
 import { useCollapsed } from "../useCollapsed";
+import { AssumptionList } from "../sections/AssumptionList";
 import { useIdeaDraft, type Recipe, type SaveState } from "../useIdeaDraft";
 
 const ADD_LABELS: Record<string, string> = {
@@ -85,6 +87,7 @@ export function Detail({ id, author, taken }: Props) {
   const { stored, draft, saveState, update, flush, discard } = useIdeaDraft(id, author);
   const [adding, setAdding] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [assumptionFocus, setAssumptionFocus] = useState<string | null>(null);
   const fold = useCollapsed(id);
 
   if (stored === undefined) return null;
@@ -124,6 +127,36 @@ export function Detail({ id, author, taken }: Props) {
         ?.scrollIntoView({ behavior: "smooth", block: "center" }),
     );
   };
+
+  const setAssumptions = (
+    recipe: (list: Assumption[]) => Assumption[],
+    opts?: { immediate?: boolean; summary?: string },
+  ) =>
+    update("assumptions", "updated", (i) => ({ ...i, assumptions: recipe(i.assumptions) }), opts);
+
+  /** Props for the assumptions of one section, or the ones without a section. */
+  const assumptionProps = (sectionId?: string) => ({
+    items: draft.assumptions.filter((a) => a.sectionId === sectionId),
+    focusId: assumptionFocus,
+    canAdd: draft.assumptions.length < LIMITS.assumptions,
+    onAdd: () => {
+      const id = crypto.randomUUID();
+      setAssumptionFocus(id);
+      const fresh: Assumption = { id, text: "", status: "untested" };
+      setAssumptions((list) => [...list, sectionId ? { ...fresh, sectionId } : fresh]);
+    },
+    onText: (id: string, text: string) =>
+      setAssumptions((list) => list.map((a) => (a.id === id ? { ...a, text } : a))),
+    onStatus: (id: string, status: Assumption["status"]) => {
+      const text = draft.assumptions.find((a) => a.id === id)?.text.trim() ?? "";
+      setAssumptions((list) => list.map((a) => (a.id === id ? { ...a, status } : a)), {
+        immediate: true,
+        summary: text ? `${ASSUMPTION_LABELS[status]}: ${shorten(text, 80)}` : undefined,
+      });
+    },
+    onRemove: (id: string) =>
+      setAssumptions((list) => list.filter((a) => a.id !== id), { immediate: true }),
+  });
 
   const deleteNow = async () => {
     discard(); // otherwise the unmount flush would write the idea again
@@ -232,7 +265,7 @@ export function Detail({ id, author, taken }: Props) {
               title={section.title}
               hint={section.hint}
               empty={!isSectionFilled(section)}
-              onLeave={() => flush([section.key])}
+              onLeave={() => flush([section.key, "assumptions"])}
               onRemove={() => removeSectionNow(section)}
               collapsed={fold.collapsed.has(`sec-${section.id}`)}
               onToggle={() => fold.toggle(`sec-${section.id}`)}
@@ -247,7 +280,7 @@ export function Detail({ id, author, taken }: Props) {
                   }))
                 }
               />
-              <Assumptions items={draft.assumptions.filter((a) => a.sectionId === section.id)} />
+              <AssumptionList {...assumptionProps(section.id)} />
             </SectionCard>
           ))}
 
@@ -255,7 +288,18 @@ export function Detail({ id, author, taken }: Props) {
             <PlusIcon width={16} height={16} /> Abschnitt hinzufügen
           </button>
 
-          <UnlinkedAssumptions idea={draft} />
+          <section
+            id="sec-assumptions"
+            className="card section-card"
+            onBlur={onFocusLeave(() => flush(["assumptions"]))}
+          >
+            <h2>Annahmen</h2>
+            <p className="section-hint muted">
+              Was muss stimmen, damit die Idee funktioniert? Annahmen zu einem Abschnitt legst du
+              direkt dort an.
+            </p>
+            <AssumptionList {...assumptionProps(undefined)} />
+          </section>
         </div>
 
         <aside className="detail-aside">
@@ -629,25 +673,6 @@ function SectionEditor({
     case "table":
       return <TableEditor content={c} onChange={onChange} addLabel={addLabel} />;
   }
-}
-
-function Assumptions({ items }: { items: Assumption[] }) {
-  return items.map((a) => (
-    <p key={a.id} className={`assumption ${a.status}`}>
-      <strong>Annahme:</strong> {a.text} {ASSUMPTION_LABELS[a.status]}.
-    </p>
-  ));
-}
-
-function UnlinkedAssumptions({ idea }: { idea: Idea }) {
-  const items = idea.assumptions.filter((a) => !a.sectionId);
-  if (items.length === 0) return null;
-  return (
-    <section className="card section-card">
-      <h2>Annahmen</h2>
-      <Assumptions items={items} />
-    </section>
-  );
 }
 
 const RATING_FIELDS: { key: "impact" | "confidence" | "ease"; label: string }[] = [

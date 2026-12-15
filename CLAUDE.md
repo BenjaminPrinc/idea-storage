@@ -35,6 +35,8 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - **Titles are unique per device** (case and spaces ignored, `titleKey` in `src/app/format.ts`).
   This is an app rule, not part of the file format: an imported idea with a new id may
   still share a title. "Keep both" copies get a free `(Kopie n)` title.
+- **Assumptions** are one commit target (`"assumptions"`). Blank ones stay in the draft only
+  (the schema requires a text). Committing them also commits pending sections they link to.
 - **Deleting** an idea must call `discard()` of the draft hook first, otherwise the unmount
   flush writes it again.
 - **Accent colors** come only from the `AccentColor` enum and are applied as `.accent-<key>`
@@ -57,7 +59,6 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - Vorlagen (template management beyond `STANDARD_TEMPLATE`)
 - Archiv view (e.g. discarded ideas hidden from the main list)
 - Jump bar for sections on mobile
-- Edit assumptions (currently read-only)
 - ESLint: `typescript-eslint` does not support TypeScript 7 yet (peer `<6.1`), add when it does
 - `npm audit`: moderate findings in `workbox-build` → `glob`/`minimatch`, build-time only;
   revisit when vite-plugin-pwa updates

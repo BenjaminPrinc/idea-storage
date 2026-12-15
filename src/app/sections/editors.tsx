@@ -22,7 +22,7 @@ function move<T>(arr: T[], from: number, to: number): T[] {
  * Removes an entry that is still empty when focus leaves it, so clicking
  * "hinzufügen" and then elsewhere leaves no blank rows behind.
  */
-function removeIfEmptyOnLeave(isEmpty: () => boolean, remove: () => void) {
+export function removeIfEmptyOnLeave(isEmpty: () => boolean, remove: () => void) {
   return (e: FocusEvent<HTMLElement>) => {
     if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
     if (isEmpty()) remove();

@@ -1565,3 +1565,77 @@ tr:focus-within .row-actions {
     flex-basis: 100%;
   }
 }
+
+/* ---------- Editable assumptions ---------- */
+
+.assumptions {
+  display: grid;
+  gap: 8px;
+  margin-top: 14px;
+}
+.assumption-edit {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 0;
+  padding: 8px 8px 8px 16px;
+}
+.assumption-label {
+  flex-shrink: 0;
+  padding-top: 7px;
+}
+.assumption-text {
+  flex: 1;
+  color: inherit;
+}
+.assumption-text:hover {
+  border-color: rgb(0 0 0 / 0.12);
+}
+.assumption-text::placeholder {
+  color: inherit;
+  opacity: 0.6;
+}
+.assumption-status {
+  flex-shrink: 0;
+  height: 32px;
+  margin-top: 1px;
+  padding: 0 6px;
+  border: 1px solid rgb(0 0 0 / 0.15);
+  border-radius: 6px;
+  background: rgb(255 255 255 / 0.6);
+  color: inherit;
+  font-size: 13px;
+  font-weight: 600;
+}
+.assumption-edit .icon-btn {
+  color: inherit;
+  margin-top: 1px;
+}
+.add-assumption {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border: none;
+  border-radius: 6px;
+  background: none;
+  color: var(--text-muted);
+  font-size: 13px;
+}
+.add-assumption:hover:not(:disabled) {
+  color: var(--primary);
+  background: var(--surface-muted);
+}
+@media (max-width: 800px) {
+  .assumption-edit {
+    flex-wrap: wrap;
+  }
+  .assumption-text {
+    flex-basis: 100%;
+    order: 3;
+  }
+  .assumption-edit .icon-btn {
+    margin-left: auto;
+  }
+}

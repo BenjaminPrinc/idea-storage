@@ -116,6 +116,14 @@ export function groupHistory(history: HistoryEntry[]): HistoryGroup[] {
   return groups;
 }
 
+/** Cuts text to `max` characters at a word boundary, with an ellipsis. */
+export function shorten(text: string, max: number): string {
+  const t = text.trim().replace(/\s+/g, " ");
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max);
+  return cut.slice(0, cut.lastIndexOf(" ") > max / 2 ? cut.lastIndexOf(" ") : max) + " …";
+}
+
 /** Comparison key for titles: trimmed, single spaces, case-insensitive. */
 export function titleKey(title: string): string {
   return title.trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
@@ -139,6 +147,7 @@ const FIELD_LABELS: Record<string, string> = {
   rating: "die Bewertung",
   status: "den Status",
   color: "die Farbe",
+  assumptions: "die Annahmen",
 };
 
 /** "hat Wettbewerb geändert" for a history entry (author name not included). */

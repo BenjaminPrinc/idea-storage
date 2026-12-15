@@ -103,7 +103,7 @@ test("removing a section keeps its assumption", async ({ page }) => {
   await expectSaved(page);
   await page.reload();
   await expect(section(page, "Zielgruppe")).toHaveCount(0);
-  await expect(page.locator(".section-card", { hasText: "Annahmen" })).toContainText("Aufpreis");
+  await expect(page.locator("#sec-assumptions .assumption-text")).toHaveValue(/Aufpreis/);
 });
 
 test("next steps can be ticked off", async ({ page }) => {

@@ -13,16 +13,33 @@ export type SaveState =
 
 export type Recipe = (idea: Idea) => Idea;
 
-const FIELDS = ["title", "pitch", "tags", "rating", "status", "color"] as const;
+const FIELDS = ["title", "pitch", "tags", "rating", "status", "color", "assumptions"] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (t: string): t is Field => (FIELDS as readonly string[]).includes(t);
 
 const sectionByKey = (idea: Idea, key: string) => idea.sections.find((s) => s.key === key);
 
+/** Assumptions that may be saved: the schema requires a text, so blank drafts stay local. */
+const committableAssumptions = (idea: Idea) => idea.assumptions.filter((a) => a.text.trim());
+
 /** Value a commit target refers to: a top-level field or a section (by key). */
 function targetValue(idea: Idea, target: string): string {
-  const value = isField(target) ? idea[target] : sectionByKey(idea, target)?.content;
+  const value =
+    target === "assumptions"
+      ? committableAssumptions(idea)
+      : isField(target)
+        ? idea[target]
+        : sectionByKey(idea, target)?.content;
   return JSON.stringify(value ?? null);
+}
+
+const isStructural = (action: HistoryAction) =>
+  action === "section-added" || action === "section-removed";
+
+interface PendingChange {
+  action: HistoryAction;
+  /** Optional note for the history entry, e.g. "Bestätigt: …". */
+  summary?: string;
 }
 
 /**
@@ -33,6 +50,10 @@ function targetValue(idea: Idea, target: string): string {
 function applyTargets(base: Idea, from: Idea, targets: string[]): Idea {
   let next = base;
   for (const t of targets) {
+    if (t === "assumptions") {
+      next = { ...next, assumptions: committableAssumptions(from) };
+      continue;
+    }
     if (isField(t)) {
       next = { ...next, [t]: from[t] };
       continue;
@@ -76,7 +97,7 @@ export function useIdeaDraft(id: string, author: Author) {
   const draftRef = useRef<Idea | null>(null);
   /** Last version known to be in the database. */
   const savedRef = useRef<Idea | null>(null);
-  const pending = useRef(new Map<string, HistoryAction>());
+  const pending = useRef(new Map<string, PendingChange>());
   const saving = useRef(false);
   /** Set when the idea is deleted: nothing may be written any more. */
   const discarded = useRef(false);
@@ -115,13 +136,13 @@ export function useIdeaDraft(id: string, author: Author) {
 
     // Only targets that are still pending; skip those that ended up unchanged,
     // e.g. an entry added and removed again.
-    const batch: [string, HistoryAction][] = [];
+    const batch: [string, PendingChange][] = [];
     for (const target of targets) {
-      const action = pending.current.get(target);
-      if (!action) continue;
+      const change = pending.current.get(target);
+      if (!change) continue;
       pending.current.delete(target);
       if (targetValue(saved, target) !== targetValue(snapshot, target))
-        batch.push([target, action]);
+        batch.push([target, change]);
     }
     if (batch.length === 0) {
       setSaveState({ kind: pending.current.size > 0 ? "pending" : "saved" });
@@ -138,17 +159,16 @@ export function useIdeaDraft(id: string, author: Author) {
       snapshot,
       batch.map(([t]) => t),
     );
-    for (const [target, action] of batch) {
-      committed = commit(committed, authorRef.current, action, target);
+    for (const [target, { action, summary }] of batch) {
+      committed = commit(committed, authorRef.current, action, target, summary);
     }
     const result = await saveIdea(committed);
     saving.current = false;
 
     if (!result.ok) {
-      for (const [target, action] of batch) {
-        // Structural actions win over earlier edits of the same section.
-        const structural = action === "section-added" || action === "section-removed";
-        if (structural || !pending.current.has(target)) pending.current.set(target, action);
+      // Put the batch back, unless the target was changed again meanwhile.
+      for (const [target, change] of batch) {
+        if (!pending.current.has(target)) pending.current.set(target, change);
       }
       setSaveState({ kind: "error", message: result.message });
       return null;
@@ -173,12 +193,26 @@ export function useIdeaDraft(id: string, author: Author) {
   }, []);
 
   /**
+   * Assumptions may point to a section that is still pending (just added).
+   * Commit that section along with them, or the link would be dropped.
+   */
+  const withLinkedSections = (targets: string[]): string[] => {
+    const d = draftRef.current;
+    if (!d || !targets.includes("assumptions")) return targets;
+    const linked = new Set(d.assumptions.map((a) => a.sectionId).filter(Boolean));
+    const extra = d.sections
+      .filter((s) => linked.has(s.id) && pending.current.has(s.key))
+      .map((s) => s.key);
+    return [...new Set([...extra, ...targets])];
+  };
+
+  /**
    * Saves what is pending right now, or only the given targets (e.g. the
    * section focus just left). Resolves to the saved idea or null on error.
    */
   const flush = useCallback(
     (only?: string[]): Promise<Idea | null> => {
-      const targets = only ?? [...pending.current.keys()];
+      const targets = withLinkedSections(only ?? [...pending.current.keys()]);
       if (!only) window.clearTimeout(timer.current);
       const run = () => runFlush(targets);
       chain.current = chain.current.then(run, run);
@@ -188,11 +222,22 @@ export function useIdeaDraft(id: string, author: Author) {
   );
 
   const update = useCallback(
-    (target: string, action: HistoryAction, recipe: Recipe, opts?: { immediate?: boolean }) => {
+    (
+      target: string,
+      action: HistoryAction,
+      recipe: Recipe,
+      opts?: { immediate?: boolean; summary?: string },
+    ) => {
       const cur = draftRef.current;
       if (!cur) return;
       setBoth(recipe(cur));
-      if (!pending.current.has(target)) pending.current.set(target, action);
+      const prev = pending.current.get(target);
+      pending.current.set(target, {
+        // The first action of a batch counts, but adding or removing a section
+        // wins over earlier edits of it ("bearbeitet, dann entfernt" = entfernt).
+        action: !prev || isStructural(action) ? action : prev.action,
+        summary: opts?.summary ?? prev?.summary,
+      });
       setSaveState({ kind: "pending" });
       if (opts?.immediate) void flush([target]);
       else scheduleIdle();
