@@ -7,6 +7,8 @@ const STATUSES = Object.keys(ASSUMPTION_LABELS) as Assumption["status"][];
 
 interface Props {
   items: Assumption[];
+  /** Example that fits the section, shown in empty assumptions. */
+  placeholder: string;
   /** Newly added assumption that should get the focus. */
   focusId: string | null;
   canAdd: boolean;
@@ -23,6 +25,7 @@ interface Props {
  */
 export function AssumptionList({
   items,
+  placeholder,
   focusId,
   canAdd,
   onAdd,
@@ -47,7 +50,7 @@ export function AssumptionList({
             rows={1}
             value={a.text}
             maxLength={LIMITS.shortText}
-            placeholder="Was muss stimmen, damit die Idee funktioniert?"
+            placeholder={placeholder}
             aria-label="Annahme"
             autoFocus={a.id === focusId}
             onChange={(e) => onText(a.id, e.target.value)}

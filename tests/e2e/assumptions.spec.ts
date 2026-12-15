@@ -115,3 +115,18 @@ test("editing and then removing a section is logged as removed", async ({ page }
   await expect(page.locator(".history > li").first()).toContainText("hat Offene Fragen entfernt");
   await expect(page.locator(".history")).not.toContainText("hat Offene Fragen geändert");
 });
+
+test("new assumptions get an example that fits the section", async ({ page }) => {
+  const competition = section(page, "Wettbewerb");
+  await competition.getByRole("button", { name: "Annahme hinzufügen" }).click();
+  await expect(competition.getByLabel("Annahme", { exact: true })).toHaveAttribute(
+    "placeholder",
+    "z. B. Die heutigen Alternativen lösen das Problem nur halb.",
+  );
+  const general = page.locator("#sec-assumptions");
+  await general.getByRole("button", { name: "Annahme hinzufügen" }).click();
+  await expect(general.getByLabel("Annahme", { exact: true })).toHaveAttribute(
+    "placeholder",
+    "Was muss stimmen, damit die Idee funktioniert?",
+  );
+});

@@ -67,6 +67,27 @@ const ADD_LABELS: Record<string, string> = {
   team: "Rolle hinzufügen",
 };
 
+/** Example assumption per section, shown as placeholder of a new assumption. */
+const ASSUMPTION_PLACEHOLDERS: Record<string, string> = {
+  features: "z. B. Ohne diese Funktion würde es niemand nutzen.",
+  "use-cases": "z. B. Diese Situation kommt bei der Zielgruppe oft vor.",
+  "target-group": "z. B. Diese Gruppe ist bereit, dafür zu zahlen.",
+  competition: "z. B. Die heutigen Alternativen lösen das Problem nur halb.",
+  "open-questions": "Vermutete Antwort, z. B. Ja, wenn der Preis stimmt.",
+  problem: "z. B. Das Problem tritt mindestens einmal pro Woche auf.",
+  solution: "z. B. Die Lösung ist einfacher als das, was heute genutzt wird.",
+  usp: "z. B. Das kann kein Wettbewerber schnell nachbauen.",
+  revenue: "z. B. Kundinnen und Kunden zahlen dafür monatlich.",
+  costs: "z. B. Der Betrieb kostet weniger als 500 € im Monat.",
+  channels: "z. B. Die meisten finden über Empfehlungen zu uns.",
+  risks: "z. B. Das größte Risiko lässt sich mit wenig Aufwand absichern.",
+  metrics: "z. B. Diese Kennzahl zeigt früh, ob es funktioniert.",
+  "next-steps": "z. B. Fünf Gespräche reichen für eine erste Einschätzung.",
+  team: "z. B. Wir finden jemanden für den Vertrieb.",
+};
+const ASSUMPTION_PLACEHOLDER_SECTION = "Welche Annahme steckt in diesem Abschnitt?";
+const ASSUMPTION_PLACEHOLDER_GENERAL = "Was muss stimmen, damit die Idee funktioniert?";
+
 /** List sections whose entries can be ticked off. */
 const CHECKABLE = new Set(["next-steps"]);
 
@@ -135,15 +156,18 @@ export function Detail({ id, author, taken }: Props) {
     update("assumptions", "updated", (i) => ({ ...i, assumptions: recipe(i.assumptions) }), opts);
 
   /** Props for the assumptions of one section, or the ones without a section. */
-  const assumptionProps = (sectionId?: string) => ({
-    items: draft.assumptions.filter((a) => a.sectionId === sectionId),
+  const assumptionProps = (section?: Section) => ({
+    items: draft.assumptions.filter((a) => a.sectionId === section?.id),
+    placeholder: section
+      ? (ASSUMPTION_PLACEHOLDERS[section.key] ?? ASSUMPTION_PLACEHOLDER_SECTION)
+      : ASSUMPTION_PLACEHOLDER_GENERAL,
     focusId: assumptionFocus,
     canAdd: draft.assumptions.length < LIMITS.assumptions,
     onAdd: () => {
       const id = crypto.randomUUID();
       setAssumptionFocus(id);
       const fresh: Assumption = { id, text: "", status: "untested" };
-      setAssumptions((list) => [...list, sectionId ? { ...fresh, sectionId } : fresh]);
+      setAssumptions((list) => [...list, section ? { ...fresh, sectionId: section.id } : fresh]);
     },
     onText: (id: string, text: string) =>
       setAssumptions((list) => list.map((a) => (a.id === id ? { ...a, text } : a))),
@@ -280,7 +304,7 @@ export function Detail({ id, author, taken }: Props) {
                   }))
                 }
               />
-              <AssumptionList {...assumptionProps(section.id)} />
+              <AssumptionList {...assumptionProps(section)} />
             </SectionCard>
           ))}
 
