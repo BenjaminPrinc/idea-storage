@@ -1,0 +1,429 @@
+{
+  "$schema": "../schema/idea-file.schema.json",
+  "format": "ideastorage",
+  "formatVersion": 1,
+  "kind": "idea",
+  "exportedAt": "2026-12-14T19:35:00+01:00",
+  "exportedBy": {
+    "id": "2f6c1f0e-7a4b-4c4f-9a7e-3b1d2c5e8f90",
+    "name": "Sarah"
+  },
+  "idea": {
+    "id": "cf2ee081-00e1-47f1-8e33-27cd0babdb4c",
+    "title": "PatchPilot",
+    "pitch": "Automatisches Patch- und Update-Management für kleine Firmen ohne eigene IT-Abteilung, mit Nachweis für Versicherung und Kunden.",
+    "status": "pursued",
+    "color": "violet",
+    "tags": [
+      "it-sicherheit",
+      "saas",
+      "kmu"
+    ],
+    "createdAt": "2026-11-30T19:12:00+01:00",
+    "updatedAt": "2026-12-14T19:30:00+01:00",
+    "revision": 10,
+    "origin": {
+      "templateId": "standard",
+      "templateVersion": 1
+    },
+    "sections": [
+      {
+        "id": "6206ee95-9536-46aa-8986-8ede3ae7e484",
+        "key": "features",
+        "title": "Hauptfunktionen",
+        "hint": "Was muss das Produkt können, damit es jemand nutzt?",
+        "content": {
+          "type": "list",
+          "items": [
+            {
+              "id": "c8d15b3e-a933-4ece-bced-1b79162a1894",
+              "text": "Agent erkennt fehlende Windows-, macOS- und App-Updates automatisch"
+            },
+            {
+              "id": "12e51d29-f9c0-4301-b9d7-0809de598e5f",
+              "text": "Updates in Wartungsfenstern ausrollen, mit Testgruppe vorab"
+            },
+            {
+              "id": "81e6b4d3-3b0d-4d90-ae09-7ef1be7c957c",
+              "text": "Dashboard mit Risiko-Ampel pro Gerät und offenen CVEs"
+            },
+            {
+              "id": "2295fe49-60a2-426a-a9a5-1b47fbac9689",
+              "text": "Monatlicher Compliance-Report als PDF für Geschäftsführung und Versicherung"
+            }
+          ]
+        }
+      },
+      {
+        "id": "3ef1e2af-4419-4151-a594-fac7c7abca7f",
+        "key": "use-cases",
+        "title": "Use-Cases",
+        "hint": "Wer nutzt es in welcher Situation?",
+        "content": {
+          "type": "cards",
+          "items": [
+            {
+              "id": "4dddee26-c6ca-49b8-80a1-c03f89e466c3",
+              "label": "IT-Verantwortliche",
+              "text": "Betreut 40 Geräte neben dem eigentlichen Job und will Updates nicht mehr von Hand prüfen."
+            },
+            {
+              "id": "b5415bb5-fb4e-48a1-96bc-95dd6329d94e",
+              "label": "Geschäftsführung",
+              "text": "Braucht für die Cyber-Versicherung einen Nachweis, dass alle Systeme aktuell sind."
+            },
+            {
+              "id": "8860693c-75b1-4817-a2a9-ab96a899ce74",
+              "label": "IT-Dienstleister",
+              "text": "Verwaltet mehrere Kundennetze in einer Oberfläche und rechnet pro Gerät ab."
+            }
+          ]
+        }
+      },
+      {
+        "id": "57e71b30-4b86-456d-b08f-25edd8a69071",
+        "key": "target-group",
+        "title": "Zielgruppe",
+        "hint": "Für wen genau ist es gedacht?",
+        "content": {
+          "type": "tags",
+          "tags": [
+            "KMU mit 10 bis 250 Geräten",
+            "Kanzleien und Praxen",
+            "IT-Dienstleister",
+            "ohne eigene IT-Abteilung"
+          ]
+        }
+      },
+      {
+        "id": "cc5c677f-72cb-4667-a586-915fc42224a9",
+        "key": "competition",
+        "title": "Wettbewerb",
+        "hint": "Was nutzen die Leute heute stattdessen?",
+        "content": {
+          "type": "table",
+          "columns": [
+            {
+              "id": "name",
+              "label": "Alternative"
+            },
+            {
+              "id": "strength",
+              "label": "Stärke"
+            },
+            {
+              "id": "weakness",
+              "label": "Schwäche"
+            }
+          ],
+          "rows": [
+            {
+              "id": "d4cf7b27-e8af-44bd-9e2b-b14bf8dc0a95",
+              "cells": {
+                "name": "Microsoft Intune",
+                "strength": "Tief in Windows integriert",
+                "weakness": "Komplex, teuer, kaum Drittanbieter-Apps"
+              }
+            },
+            {
+              "id": "df70b761-4ec4-43c5-a266-377ac97d7476",
+              "cells": {
+                "name": "RMM-Suiten für Dienstleister",
+                "strength": "Sehr umfangreich",
+                "weakness": "Für kleine Firmen überdimensioniert"
+              }
+            },
+            {
+              "id": "13d96883-0875-4c7f-84e4-73250e19787b",
+              "cells": {
+                "name": "Updates von Hand",
+                "strength": "Kostet nichts extra",
+                "weakness": "Fehleranfällig, kein Nachweis"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "d9ecc7ba-ad8f-4042-a035-4c2698575173",
+        "key": "open-questions",
+        "title": "Offene Fragen",
+        "hint": "Was müsst ihr klären, bevor ihr weitermacht?",
+        "content": {
+          "type": "list",
+          "items": [
+            {
+              "id": "4c3ed42e-e30c-4272-85e3-6d53a4043c26",
+              "text": "Selbst hosten oder als Cloud-Dienst in der EU anbieten?"
+            },
+            {
+              "id": "45c3a63c-9128-4399-9910-e703627da217",
+              "text": "Welche Drittanbieter-Apps decken wir zum Start ab?"
+            }
+          ]
+        }
+      },
+      {
+        "id": "91688f62-71f3-4e5f-821f-ab33280e663e",
+        "key": "problem",
+        "title": "Problem",
+        "hint": "Welches Problem haben die Leute heute, und wie oft?",
+        "content": {
+          "type": "text",
+          "text": "In kleinen Firmen kümmert sich oft jemand nebenbei um die IT. Updates werden verschoben, bis etwas passiert. Gleichzeitig verlangen Versicherungen und Kunden zunehmend Nachweise über gepatchte Systeme."
+        }
+      },
+      {
+        "id": "8d85ee12-e80a-48d4-923f-7d5e94b8f429",
+        "key": "solution",
+        "title": "Lösung",
+        "hint": "Wie löst die Idee das Problem, in einfachen Worten?",
+        "content": {
+          "type": "text",
+          "text": "Ein leichter Agent auf jedem Gerät meldet fehlende Updates an ein Dashboard. Updates laufen automatisch im Wartungsfenster, erst auf einer Testgruppe, dann für alle. Jeden Monat entsteht ein Report, den man direkt weitergeben kann."
+        }
+      },
+      {
+        "id": "b657d289-b7e1-4677-a954-a2bfa167fccc",
+        "key": "revenue",
+        "title": "Einnahmequellen",
+        "hint": "Wofür zahlt wer wie viel?",
+        "content": {
+          "type": "table",
+          "columns": [
+            {
+              "id": "source",
+              "label": "Quelle"
+            },
+            {
+              "id": "price",
+              "label": "Preis"
+            },
+            {
+              "id": "assumption",
+              "label": "Annahme"
+            }
+          ],
+          "rows": [
+            {
+              "id": "691f1ef6-1302-41b2-bbc9-954c9534810d",
+              "cells": {
+                "source": "Abo pro Gerät",
+                "price": "3 € pro Monat",
+                "assumption": "Günstiger als eine Stunde IT-Dienstleister"
+              }
+            },
+            {
+              "id": "a94a4d1a-ba10-4736-aee5-8de380f3e427",
+              "cells": {
+                "source": "Partnerprogramm für Dienstleister",
+                "price": "30 % Rabatt",
+                "assumption": "Dienstleister bringen mehrere Kunden mit"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "7a5b21e5-eab2-4408-88ab-d60594c8db21",
+        "key": "risks",
+        "title": "Risiken",
+        "hint": "Was könnte schiefgehen, und was tut ihr dagegen?",
+        "content": {
+          "type": "table",
+          "columns": [
+            {
+              "id": "risk",
+              "label": "Risiko"
+            },
+            {
+              "id": "likelihood",
+              "label": "Wahrscheinlichkeit"
+            },
+            {
+              "id": "mitigation",
+              "label": "Gegenmaßnahme"
+            }
+          ],
+          "rows": [
+            {
+              "id": "11f8e8d6-c504-461b-b7cf-9a36518113cf",
+              "cells": {
+                "risk": "Fehlerhaftes Update legt Geräte lahm",
+                "likelihood": "mittel",
+                "mitigation": "Testgruppe und automatischer Rollback"
+              }
+            },
+            {
+              "id": "ce5a8f47-130e-4305-85c2-1bab4e91ea09",
+              "cells": {
+                "risk": "Agent selbst wird Angriffsziel",
+                "likelihood": "niedrig",
+                "mitigation": "Signierte Updates, externer Pentest vor Start"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "id": "766e111f-62e3-4e2f-96c7-29bd349ee965",
+        "key": "next-steps",
+        "title": "Nächste Schritte",
+        "hint": "Was macht ihr als Nächstes, um die Idee zu prüfen?",
+        "content": {
+          "type": "list",
+          "items": [
+            {
+              "id": "72f15342-c8c1-451e-b196-85d2450e5a64",
+              "text": "Zehn Interviews mit IT-Verantwortlichen in KMU",
+              "done": true
+            },
+            {
+              "id": "a5b53628-bf25-4154-8758-98198fb65a25",
+              "text": "Klickbaren Prototyp des Dashboards bauen",
+              "done": true
+            },
+            {
+              "id": "dd780442-794b-4250-8a45-49770748a3ad",
+              "text": "Pilot mit zwei Kanzleien vereinbaren",
+              "done": false
+            }
+          ]
+        }
+      }
+    ],
+    "assumptions": [
+      {
+        "id": "da7cb143-8050-4624-bd86-4b6d89573303",
+        "text": "KMU zahlen für den Compliance-Report, nicht nur für die Automatik.",
+        "status": "untested",
+        "sectionId": "b657d289-b7e1-4677-a954-a2bfa167fccc"
+      },
+      {
+        "id": "9c66a2d9-317c-48ab-8198-1020681d2251",
+        "text": "Kleine Firmen haben niemanden, der Updates regelmäßig prüft.",
+        "status": "confirmed",
+        "sectionId": "91688f62-71f3-4e5f-821f-ab33280e663e"
+      }
+    ],
+    "rating": {
+      "model": "ice",
+      "impact": 8,
+      "confidence": 6,
+      "ease": 5
+    },
+    "history": [
+      {
+        "id": "61685b20-a643-4866-b0f5-5d06f79d5993",
+        "revision": 1,
+        "at": "2026-11-30T19:12:00+01:00",
+        "author": {
+          "id": "8901d766-93b2-48d0-93bc-4f719c538b86",
+          "name": "Ben"
+        },
+        "action": "created"
+      },
+      {
+        "id": "4b5c2b03-3081-41a4-a814-70a2c11e62d3",
+        "revision": 2,
+        "at": "2026-11-30T19:40:00+01:00",
+        "author": {
+          "id": "8901d766-93b2-48d0-93bc-4f719c538b86",
+          "name": "Ben"
+        },
+        "action": "updated",
+        "target": "features"
+      },
+      {
+        "id": "b0b6ca86-b55c-4854-a93a-9657c4fda916",
+        "revision": 3,
+        "at": "2026-12-02T18:05:00+01:00",
+        "author": {
+          "id": "2f6c1f0e-7a4b-4c4f-9a7e-3b1d2c5e8f90",
+          "name": "Sarah"
+        },
+        "action": "section-added",
+        "target": "problem"
+      },
+      {
+        "id": "5d925b7a-058a-46cd-9d61-f42b86cb03a1",
+        "revision": 4,
+        "at": "2026-12-02T18:20:00+01:00",
+        "author": {
+          "id": "2f6c1f0e-7a4b-4c4f-9a7e-3b1d2c5e8f90",
+          "name": "Sarah"
+        },
+        "action": "section-added",
+        "target": "solution"
+      },
+      {
+        "id": "50f9b7d6-5083-437e-825e-2d8579e57068",
+        "revision": 5,
+        "at": "2026-12-04T20:10:00+01:00",
+        "author": {
+          "id": "56413029-3238-4ad6-b538-d44f0ff685c4",
+          "name": "Lukas"
+        },
+        "action": "updated",
+        "target": "competition",
+        "summary": "Intune und RMM-Suiten verglichen"
+      },
+      {
+        "id": "ecdb6f75-20ec-4a18-98a5-59eb912ec98e",
+        "revision": 6,
+        "at": "2026-12-07T17:30:00+01:00",
+        "author": {
+          "id": "8901d766-93b2-48d0-93bc-4f719c538b86",
+          "name": "Ben"
+        },
+        "action": "section-added",
+        "target": "revenue"
+      },
+      {
+        "id": "4ef565b0-858f-4a2b-9739-21371e252b10",
+        "revision": 7,
+        "at": "2026-12-09T21:00:00+01:00",
+        "author": {
+          "id": "2f6c1f0e-7a4b-4c4f-9a7e-3b1d2c5e8f90",
+          "name": "Sarah"
+        },
+        "action": "section-added",
+        "target": "risks"
+      },
+      {
+        "id": "fc2f7e79-3efc-4a38-ae6b-fd2e2aa17c6b",
+        "revision": 8,
+        "at": "2026-12-11T18:45:00+01:00",
+        "author": {
+          "id": "56413029-3238-4ad6-b538-d44f0ff685c4",
+          "name": "Lukas"
+        },
+        "action": "updated",
+        "target": "rating"
+      },
+      {
+        "id": "080ae701-728e-423e-8333-64433e7654eb",
+        "revision": 9,
+        "at": "2026-12-12T09:15:00+01:00",
+        "author": {
+          "id": "8901d766-93b2-48d0-93bc-4f719c538b86",
+          "name": "Ben"
+        },
+        "action": "status-changed",
+        "target": "status",
+        "summary": "Interviews bestätigen den Bedarf"
+      },
+      {
+        "id": "c3ef3921-ec2c-4629-a20d-5feb25cfc23c",
+        "revision": 10,
+        "at": "2026-12-14T19:30:00+01:00",
+        "author": {
+          "id": "2f6c1f0e-7a4b-4c4f-9a7e-3b1d2c5e8f90",
+          "name": "Sarah"
+        },
+        "action": "updated",
+        "target": "next-steps"
+      }
+    ]
+  }
+}

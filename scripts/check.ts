@@ -1,5 +1,5 @@
 /** Validates the example, exercises the logic and generates the JSON Schema. */
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync, mkdirSync } from "node:fs";
 import assert from "node:assert/strict";
 import { z } from "zod";
 import { IdeaFile, Idea, SectionDefinition } from "../src/model/schema";
@@ -50,6 +50,13 @@ assert.equal(compareForImport(benCopy, idea), "local-newer");
 assert.equal(compareForImport(benCopy, sarahCopy), "diverged");
 assert.equal(benCopy.revision, sarahCopy.revision); // same number, different content
 console.log("import decisions ok");
+
+// Every example file must stay importable
+for (const name of readdirSync("examples").filter((n) => n.endsWith(".idea.json"))) {
+  const result = parseIdeaFile(readFileSync(`examples/${name}`, "utf8"));
+  assert.ok(result.ok, `${name}: ${JSON.stringify(result)}`);
+}
+console.log("all examples valid");
 
 // Section catalog: valid definitions, keys unique across all groups
 const catalogKeys = SECTION_CATALOG.flatMap((g) => g.sections.map((s) => SectionDefinition.parse(s).key));
