@@ -3,7 +3,7 @@
 Open-Source-PWA, um Business-Ideen strukturiert zu erfassen, zu bewerten und als Datei
 weiterzugeben.
 
-- **Local-first:** Alle Daten liegen im Browser (IndexedDB). Kein Backend, kein Login.
+- **Local-first:** Alle Daten liegen im Browser (IndexedDB). Kein Login, der Server liefert nur die App aus.
 - **Offline-fähig und installierbar** als Progressive Web App.
 - **Dateien statt Cloud:** Ideen werden als `.idea.json` exportiert und importiert.
   Beim Import erkennt die App, ob eine Datei neuer, älter oder parallel geändert ist.
@@ -17,27 +17,47 @@ weiterzugeben.
 
 ## Loslegen
 
-Voraussetzung: Node.js 22 oder neuer.
+Voraussetzung: [Deno](https://deno.com) 2.9 oder neuer.
 
 ```sh
-npm install
-npm run dev       # Entwicklungsserver
-npm run build     # Typecheck + Produktions-Build nach dist/
-npm run preview   # Build lokal ausliefern (inkl. Service Worker)
+deno install
+deno task dev       # Entwicklungsserver
+deno task build     # Typecheck + Produktions-Build nach dist/
+deno task start     # Build mit dem Hono-Server ausliefern (http://localhost:8000)
 ```
 
-Weitere Skripte:
+Weitere Tasks:
 
-| Skript                 | Zweck                                                    |
-| ---------------------- | -------------------------------------------------------- |
-| `npm run check`        | Prüft Datenmodell und Beispieldatei, erzeugt JSON Schema |
-| `npm run typecheck`    | TypeScript für App, Skripte und Konfiguration            |
-| `npm run format`       | Code mit Prettier formatieren                            |
-| `npm run format:check` | Formatierung prüfen (läuft in der CI)                    |
-| `npm run test:e2e`     | Browser-Tests mit Playwright gegen den Produktions-Build |
+| Task                     | Zweck                                                    |
+| ------------------------ | -------------------------------------------------------- |
+| `deno task check`        | Prüft Datenmodell und Beispieldatei, erzeugt JSON Schema |
+| `deno task typecheck`    | TypeScript für App, Server, Skripte und Konfiguration    |
+| `deno task format`       | Code mit Prettier formatieren                            |
+| `deno task format:check` | Formatierung prüfen (läuft in der CI)                    |
+| `deno task test:e2e`     | Browser-Tests mit Playwright gegen den Produktions-Build |
 
 Die Browser-Tests nutzen lokal das installierte Chrome. Ohne Chrome einmalig
-`npx playwright install chromium` ausführen und die Tests mit `CI=1` starten.
+`deno run -A npm:@playwright/test/cli install chromium` ausführen und die Tests mit `CI=1`
+starten.
+
+## Selbst hosten
+
+```sh
+docker build -t ideastorage .
+docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 ideastorage
+```
+
+Der Server liefert nur die App aus. Er speichert nichts, der Container braucht also kein
+Volume und kein Backup.
+
+- **HTTPS ist Pflicht**, außer unter `localhost`. Über reines HTTP sperrt der Browser
+  Funktionen, ohne die sich keine Idee anlegen lässt. Der Container spricht HTTP, davor
+  gehört ein Reverse Proxy mit Zertifikat (z. B. Caddy, Traefik oder nginx).
+- **Ideen hängen an der Adresse.** Unter einer neuen Domain startet die App leer. Zum
+  Umziehen auf der alten Adresse „Alle exportieren“ wählen und die Datei auf der neuen
+  importieren.
+- Port und Adresse lassen sich über `PORT` und `HOST` ändern. Ohne Docker ist der Server
+  standardmäßig nur vom eigenen Rechner aus erreichbar.
 
 ## Dateiformat
 
