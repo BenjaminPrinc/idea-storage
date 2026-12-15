@@ -112,7 +112,9 @@ function IdeaCard({ idea }: { idea: Idea }) {
   const open = () => navigate({ name: "detail", id: idea.id });
 
   return (
-    <article className={`card idea-card status-${idea.status}`}>
+    <article
+      className={`card idea-card status-${idea.status} accent-${idea.color ?? "blue"}${idea.color ? " has-accent" : ""}`}
+    >
       <div className="idea-card-top">
         <StatusBadge status={idea.status} />
         <span className="muted small mobile-only">{formatIce(iceScore(idea.rating))}</span>

@@ -10,6 +10,7 @@ import {
   type Section,
   type SectionContent,
 } from "../../model/schema";
+import { ColorPicker } from "../components/ColorPicker";
 import { BackIcon, CheckIcon, CircleIcon, ExportIcon } from "../components/Icons";
 import {
   ASSUMPTION_LABELS,
@@ -72,7 +73,7 @@ export function Detail({ id, author }: Props) {
   const setField = (target: string, recipe: Recipe) => update(target, "updated", recipe);
 
   return (
-    <div className="detail-page">
+    <div className={`detail-page accent-${draft.color ?? "blue"}`}>
       <header className="detail-header">
         <button
           className="back-link"
@@ -103,6 +104,12 @@ export function Detail({ id, author }: Props) {
             ))}
           </select>
         </label>
+        <ColorPicker
+          value={draft.color ?? "blue"}
+          onChange={(color) =>
+            update("color", "updated", (i) => ({ ...i, color }), { immediate: true })
+          }
+        />
         <SaveIndicator state={saveState} />
         <button className="btn btn-primary" onClick={exportNow}>
           <ExportIcon /> <span className="desktop-only">Exportieren</span>

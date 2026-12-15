@@ -19,7 +19,7 @@ function targetValue(idea: Idea, target: string): string {
   return JSON.stringify(value ?? null);
 }
 
-const FIELDS = ["title", "pitch", "tags", "rating", "status"] as const;
+const FIELDS = ["title", "pitch", "tags", "rating", "status", "color"] as const;
 type Field = (typeof FIELDS)[number];
 const isField = (t: string): t is Field => (FIELDS as readonly string[]).includes(t);
 

@@ -124,6 +124,7 @@ const FIELD_LABELS: Record<string, string> = {
   tags: "die Tags",
   rating: "die Bewertung",
   status: "den Status",
+  color: "die Farbe",
 };
 
 /** "hat Wettbewerb geändert" for a history entry (author name not included). */

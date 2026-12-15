@@ -1146,3 +1146,115 @@ tr:focus-within .row-actions {
   field-sizing: content;
   line-height: 1.45;
 }
+
+/* ---------- Accent colors (class names only from the AccentColor enum) ---------- */
+
+.accent-blue {
+  --primary: #2c4bdc;
+  --primary-hover: #2340c4;
+  --primary-soft: #e6ebfc;
+}
+.accent-teal {
+  --primary: #0f766e;
+  --primary-hover: #0b5f58;
+  --primary-soft: #dcf3f0;
+}
+.accent-green {
+  --primary: #2a7230;
+  --primary-hover: #215a26;
+  --primary-soft: #e2f2e3;
+}
+.accent-amber {
+  --primary: #985400;
+  --primary-hover: #7d4500;
+  --primary-soft: #fbedd5;
+}
+.accent-orange {
+  --primary: #b23c0b;
+  --primary-hover: #943209;
+  --primary-soft: #fde7dc;
+}
+.accent-red {
+  --primary: #c62828;
+  --primary-hover: #a31f1f;
+  --primary-soft: #fbe4e4;
+}
+.accent-pink {
+  --primary: #be185d;
+  --primary-hover: #9d164d;
+  --primary-soft: #fbe3ee;
+}
+.accent-violet {
+  --primary: #6d3fd1;
+  --primary-hover: #5a32b0;
+  --primary-soft: #ede6fb;
+}
+.accent-slate {
+  --primary: #475569;
+  --primary-hover: #3a4556;
+  --primary-soft: #e8ebef;
+}
+
+/* Explicitly colored cards get an accent bar on top. */
+.idea-card.has-accent {
+  border-top: 4px solid var(--primary);
+}
+.detail-page .detail-header {
+  box-shadow: inset 0 -3px 0 var(--primary);
+}
+.detail-page .slider input[type="range"] {
+  accent-color: var(--primary);
+}
+
+.color-picker {
+  position: relative;
+}
+.color-swatch {
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: var(--primary);
+  box-shadow: inset 0 0 0 2px rgb(255 255 255 / 0.6);
+}
+.color-trigger {
+  display: inline-grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--surface);
+}
+.color-popover {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: grid;
+  grid-template-columns: repeat(3, 36px);
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 0.15);
+}
+.color-option {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: none;
+  padding: 0;
+}
+.color-option .color-swatch {
+  width: 26px;
+  height: 26px;
+}
+.color-option[aria-checked="true"] {
+  border-color: var(--text);
+}
