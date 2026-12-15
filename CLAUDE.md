@@ -1,23 +1,27 @@
 # IdeaStorage – notes for Claude
 
-Local-first PWA for business ideas. No backend, no login, data in IndexedDB (Dexie).
-Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
+Local-first PWA for business ideas. No login, data in IndexedDB (Dexie). The server only
+delivers the built files, it has no API and stores nothing.
+Stack: Deno, Hono (server, and `hono/jsx/dom` instead of React), TSX, Vite, vite-plugin-pwa,
+Dexie, Zod 4. Dependencies and tasks are in `deno.json`; there is no `package.json`.
 
 ## Commands
 
-- `npm run dev` / `npm run build` / `npm run preview`
-- `npm run check`: validates the model and example, regenerates `schema/idea-file.schema.json`
-- `npm run typecheck`: `tsc -b` over `tsconfig.app.json` (src) and `tsconfig.node.json`
-  (scripts, model, configs)
-- `npm run test:e2e`: Playwright tests in `tests/e2e/` against the production build on port
-  4174 (local Chrome; `CI=1` uses Playwright's Chromium). Add a test for every new feature.
-- `npm run format` / `npm run format:check` (Prettier; `src/model/`, `scripts/check.ts`,
+- `deno task dev` / `deno task build` / `deno task start` (serves `dist/`, port 8000)
+- `deno task check`: validates the model and example, regenerates `schema/idea-file.schema.json`
+- `deno task typecheck`: `deno check` over app, server, scripts, tests and configs
+- `deno task test:e2e`: Playwright tests in `tests/e2e/` against the production build on the
+  Hono server, port 4174 (local Chrome; `CI=1` uses Playwright's Chromium). Add a test for
+  every new feature.
+- `deno task format` / `deno task format:check` (Prettier; `src/model/`, `scripts/check.ts`,
   `schema/`, `examples/`, `docs/FORMAT.md` are excluded so they stay byte-identical)
+- `docker build -t ideastorage .`: image for self-hosting
 
 ## Rules
 
 - **The data model is binding.** `src/model/*` and `docs/FORMAT.md` are only extended,
-  never restructured. App code lives in `src/app/`.
+  never restructured. App code lives in `src/app/`, the server in `server/`. Imports in
+  `src/` have no file extension, hence `sloppy-imports` in `deno.json`.
 - **Every change goes through `commit()`** and then `saveIdea()` in `src/app/db.ts`, which
   validates with `Idea.safeParse` before writing. Never `db.ideas.put` directly.
 - **Edits are batched** in `src/app/useIdeaDraft.ts`: leaving an area (title, pitch card, a
@@ -44,6 +48,15 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - **Sections:** optional sections come from `SECTION_CATALOG` (`src/model/templates.ts`) and are
   inserted in catalog order (`src/app/catalog.ts`). Removing a section must also drop
   `assumption.sectionId` links to it (`removeSection`, `pruneAssumptionLinks`).
+- **hono/jsx/dom is not React** (helpers in `src/app/dom.ts`). Types do not catch these:
+  - `onBlur` does not bubble: use `onFocusOut={onFocusLeave(...)}` on containers.
+  - No `autoFocus`: use `ref={focusOnMount}`, or the native `autofocus` inside a `Dialog`.
+  - `aria-*` states need strings: `aria-expanded={String(open)}`.
+  - A component with its own state needs exactly one root element, otherwise its DOM is moved
+    on every update and a focused field loses the focus.
+  - Render errors are dropped silently. Large components that update themselves wrap their
+    output in `Guard`.
+  - Handlers get native events: `valueOf(e)`, `e.isComposing`.
 - UI texts in German, code and comments in English.
 - Hash routing and `base: "./"` so the build works under any path.
 
@@ -59,7 +72,6 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - Vorlagen (template management beyond `STANDARD_TEMPLATE`)
 - Archiv view (e.g. discarded ideas hidden from the main list)
 - Jump bar for sections on mobile
-- ESLint: `typescript-eslint` does not support TypeScript 7 yet (peer `<6.1`), add when it does
-- `npm audit`: moderate findings in `workbox-build` → `glob`/`minimatch`, build-time only;
-  revisit when vite-plugin-pwa updates
-- GitHub Pages deployment (workflow + final base path; the app already uses relative paths)
+- Linting: try `deno lint`
+- `workbox-build` → `glob` is deprecated with known findings, build-time only; revisit when
+  vite-plugin-pwa updates
