@@ -1,0 +1,350 @@
+import { useState } from "react";
+import { LIMITS, type SectionContent } from "../../model/schema";
+import { CloseIcon, DownIcon, PlusIcon, UpIcon } from "../components/Icons";
+
+type ContentOf<T extends SectionContent["type"]> = Extract<SectionContent, { type: T }>;
+
+interface EditorProps<T extends SectionContent["type"]> {
+  content: ContentOf<T>;
+  onChange: (content: ContentOf<T>) => void;
+  addLabel?: string;
+}
+
+function move<T>(arr: T[], from: number, to: number): T[] {
+  if (to < 0 || to >= arr.length) return arr;
+  const next = [...arr];
+  const [item] = next.splice(from, 1);
+  next.splice(to, 0, item);
+  return next;
+}
+
+function RowActions({
+  index,
+  count,
+  onMove,
+  onRemove,
+}: {
+  index: number;
+  count: number;
+  onMove: (to: number) => void;
+  onRemove: () => void;
+}) {
+  return (
+    <div className="row-actions">
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label="Nach oben"
+        disabled={index === 0}
+        onClick={() => onMove(index - 1)}
+      >
+        <UpIcon width={16} height={16} />
+      </button>
+      <button
+        type="button"
+        className="icon-btn"
+        aria-label="Nach unten"
+        disabled={index === count - 1}
+        onClick={() => onMove(index + 1)}
+      >
+        <DownIcon width={16} height={16} />
+      </button>
+      <button type="button" className="icon-btn" aria-label="Entfernen" onClick={onRemove}>
+        <CloseIcon width={16} height={16} />
+      </button>
+    </div>
+  );
+}
+
+function AddButton({
+  label,
+  onClick,
+  disabled,
+}: {
+  label: string;
+  onClick: () => void;
+  disabled?: boolean;
+}) {
+  return (
+    <button type="button" className="link-btn add-btn" onClick={onClick} disabled={disabled}>
+      <PlusIcon width={16} height={16} /> {label}
+    </button>
+  );
+}
+
+// ---------------------------------------------------------------------------
+
+export function TextEditor({ content, onChange }: EditorProps<"text">) {
+  return (
+    <textarea
+      className="textarea"
+      rows={4}
+      value={content.text}
+      maxLength={LIMITS.longText}
+      onChange={(e) => onChange({ ...content, text: e.target.value })}
+      placeholder="Text eingeben"
+    />
+  );
+}
+
+export function ListEditor({
+  content,
+  onChange,
+  addLabel = "Eintrag hinzufügen",
+}: EditorProps<"list">) {
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const items = content.items;
+  const set = (next: typeof items) => onChange({ ...content, items: next });
+  const add = () => {
+    const id = crypto.randomUUID();
+    setFocusId(id);
+    set([...items, { id, text: "" }]);
+  };
+
+  return (
+    <>
+      {items.length > 0 && (
+        <ol className="list">
+          {items.map((item, i) => (
+            <li key={item.id} className="list-item">
+              <span className="list-number">{i + 1}</span>
+              <textarea
+                className="input-plain grow"
+                rows={1}
+                value={item.text}
+                maxLength={LIMITS.shortText}
+                autoFocus={item.id === focusId}
+                aria-label={`Eintrag ${i + 1}`}
+                onChange={(e) =>
+                  set(items.map((it) => (it.id === item.id ? { ...it, text: e.target.value } : it)))
+                }
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) {
+                    e.preventDefault();
+                    if (items.length < LIMITS.items) add();
+                  }
+                }}
+              />
+              <RowActions
+                index={i}
+                count={items.length}
+                onMove={(to) => set(move(items, i, to))}
+                onRemove={() => set(items.filter((it) => it.id !== item.id))}
+              />
+            </li>
+          ))}
+        </ol>
+      )}
+      <AddButton label={addLabel} onClick={add} disabled={items.length >= LIMITS.items} />
+    </>
+  );
+}
+
+export function CardsEditor({
+  content,
+  onChange,
+  addLabel = "Karte hinzufügen",
+}: EditorProps<"cards">) {
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const items = content.items;
+  const set = (next: typeof items) => onChange({ ...content, items: next });
+  const patch = (id: string, change: Partial<(typeof items)[number]>) =>
+    set(items.map((it) => (it.id === id ? { ...it, ...change } : it)));
+
+  return (
+    <>
+      {items.length > 0 && (
+        <div className="cards">
+          {items.map((item, i) => (
+            <div key={item.id} className="use-case">
+              <div className="use-case-head">
+                <input
+                  className="input-plain"
+                  value={item.label}
+                  maxLength={LIMITS.name}
+                  autoFocus={item.id === focusId}
+                  placeholder="Wer?"
+                  aria-label={`Bezeichnung ${i + 1}`}
+                  onChange={(e) => patch(item.id, { label: e.target.value })}
+                />
+                <RowActions
+                  index={i}
+                  count={items.length}
+                  onMove={(to) => set(move(items, i, to))}
+                  onRemove={() => set(items.filter((it) => it.id !== item.id))}
+                />
+              </div>
+              <textarea
+                className="textarea"
+                value={item.text}
+                maxLength={LIMITS.shortText}
+                placeholder="In welcher Situation?"
+                aria-label={`Beschreibung ${i + 1}`}
+                onChange={(e) => patch(item.id, { text: e.target.value })}
+              />
+            </div>
+          ))}
+        </div>
+      )}
+      <AddButton
+        label={addLabel}
+        disabled={items.length >= LIMITS.items}
+        onClick={() => {
+          const id = crypto.randomUUID();
+          setFocusId(id);
+          set([...items, { id, label: "", text: "" }]);
+        }}
+      />
+    </>
+  );
+}
+
+interface TagsProps {
+  tags: string[];
+  onChange: (tags: string[]) => void;
+  placeholder?: string;
+}
+
+/** Shared by the "tags" section type and the idea's own tags. */
+export function TagInput({ tags, onChange, placeholder = "+ Tag" }: TagsProps) {
+  const [value, setValue] = useState("");
+  const [error, setError] = useState("");
+
+  const add = () => {
+    const tag = value.trim();
+    if (!tag) return setValue("");
+    if (tags.length >= LIMITS.tags) return setError(`Höchstens ${LIMITS.tags} Einträge.`);
+    if (tags.some((t) => t.toLocaleLowerCase("de") === tag.toLocaleLowerCase("de"))) {
+      return setError("Gibt es schon.");
+    }
+    onChange([...tags, tag]);
+    setValue("");
+    setError("");
+  };
+
+  return (
+    <>
+      <div className="tags">
+        {tags.map((tag) => (
+          <span key={tag} className="tag">
+            {tag}
+            <button
+              type="button"
+              className="icon-btn"
+              aria-label={`${tag} entfernen`}
+              onClick={() => onChange(tags.filter((t) => t !== tag))}
+            >
+              <CloseIcon width={14} height={14} />
+            </button>
+          </span>
+        ))}
+        <input
+          className="tag-input"
+          value={value}
+          maxLength={LIMITS.name}
+          placeholder={placeholder}
+          aria-label="Neuer Eintrag"
+          onChange={(e) => {
+            setValue(e.target.value);
+            setError("");
+          }}
+          onKeyDown={(e) => {
+            if ((e.key === "Enter" || e.key === ",") && !e.nativeEvent.isComposing) {
+              e.preventDefault();
+              add();
+            }
+          }}
+          onBlur={add}
+        />
+      </div>
+      {error && <p className="error small">{error}</p>}
+    </>
+  );
+}
+
+export function TagsEditor({ content, onChange }: EditorProps<"tags">) {
+  return (
+    <TagInput
+      tags={content.tags}
+      placeholder="+ Segment"
+      onChange={(tags) => onChange({ ...content, tags })}
+    />
+  );
+}
+
+export function TableEditor({
+  content,
+  onChange,
+  addLabel = "Zeile hinzufügen",
+}: EditorProps<"table">) {
+  const [focusId, setFocusId] = useState<string | null>(null);
+  const { columns, rows } = content;
+  const set = (next: typeof rows) => onChange({ ...content, rows: next });
+
+  return (
+    <>
+      {rows.length > 0 && (
+        <div className="table-wrap">
+          <table className="table">
+            <thead>
+              <tr>
+                {columns.map((c) => (
+                  <th key={c.id} scope="col">
+                    {c.label}
+                  </th>
+                ))}
+                <th>
+                  <span className="sr-only">Aktionen</span>
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              {rows.map((row, r) => (
+                <tr key={row.id}>
+                  {columns.map((c, ci) => (
+                    <td key={c.id}>
+                      <textarea
+                        className="input-plain"
+                        rows={1}
+                        value={row.cells[c.id] ?? ""}
+                        maxLength={LIMITS.shortText}
+                        autoFocus={ci === 0 && row.id === focusId}
+                        aria-label={`${c.label}, Zeile ${r + 1}`}
+                        onChange={(e) =>
+                          set(
+                            rows.map((x) =>
+                              x.id === row.id
+                                ? { ...x, cells: { ...x.cells, [c.id]: e.target.value } }
+                                : x,
+                            ),
+                          )
+                        }
+                      />
+                    </td>
+                  ))}
+                  <td className="actions-cell">
+                    <RowActions
+                      index={r}
+                      count={rows.length}
+                      onMove={(to) => set(move(rows, r, to))}
+                      onRemove={() => set(rows.filter((x) => x.id !== row.id))}
+                    />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+      <AddButton
+        label={addLabel}
+        disabled={rows.length >= LIMITS.rows}
+        onClick={() => {
+          const id = crypto.randomUUID();
+          setFocusId(id);
+          set([...rows, { id, cells: {} }]);
+        }}
+      />
+    </>
+  );
+}

@@ -1,0 +1,410 @@
+import { useState, type FocusEvent, type ReactNode } from "react";
+import { iceScore, isSectionFilled } from "../../model/logic";
+import {
+  LIMITS,
+  type Assumption,
+  type Author,
+  type IceRating,
+  type Idea,
+  type IdeaStatus,
+  type Section,
+  type SectionContent,
+} from "../../model/schema";
+import { BackIcon, CheckIcon, CircleIcon, ExportIcon } from "../components/Icons";
+import {
+  ASSUMPTION_LABELS,
+  STATUS_LABELS,
+  STATUS_ORDER,
+  describeHistory,
+  formatScore,
+  historyDate,
+} from "../format";
+import { downloadIdea, ideaFileName } from "../importExport";
+import { navigate } from "../router";
+import {
+  CardsEditor,
+  ListEditor,
+  TableEditor,
+  TagInput,
+  TagsEditor,
+  TextEditor,
+} from "../sections/editors";
+import { useIdeaDraft, type Recipe, type SaveState } from "../useIdeaDraft";
+
+const ADD_LABELS: Record<string, string> = {
+  features: "Funktion hinzufügen",
+  "use-cases": "Use-Case hinzufügen",
+  competition: "Alternative hinzufügen",
+  "open-questions": "Frage hinzufügen",
+};
+
+const DEFAULT_RATING: IceRating = { model: "ice", impact: 5, confidence: 5, ease: 5 };
+
+interface Props {
+  id: string;
+  author: Author;
+}
+
+export function Detail({ id, author }: Props) {
+  const { stored, draft, saveState, update, flush } = useIdeaDraft(id, author);
+
+  if (stored === undefined) return null;
+  if (stored === null) {
+    return (
+      <main className="overview">
+        <h1>Idee nicht gefunden</h1>
+        <p className="muted">Vielleicht wurde sie auf diesem Gerät nie gespeichert.</p>
+        <button className="btn" onClick={() => navigate({ name: "overview" })}>
+          Zur Übersicht
+        </button>
+      </main>
+    );
+  }
+  if (!draft) return null;
+
+  const exportNow = async () => {
+    const saved = (await flush()) ?? stored;
+    downloadIdea(saved, author);
+  };
+
+  const setField = (target: string, recipe: Recipe) => update(target, "updated", recipe);
+
+  return (
+    <div className="detail-page">
+      <header className="detail-header">
+        <button
+          className="back-link"
+          aria-label="Alle Ideen"
+          onClick={() => navigate({ name: "overview" })}
+        >
+          <BackIcon /> <span className="desktop-only">Alle Ideen</span>
+        </button>
+        <input
+          className="title-input"
+          value={draft.title}
+          maxLength={LIMITS.title}
+          aria-label="Titel"
+          onChange={(e) => setField("title", (i) => ({ ...i, title: e.target.value }))}
+          onBlur={() => void flush()}
+        />
+        <label className="status-select">
+          <span className="muted small desktop-only">Status</span>
+          <select
+            className={`badge-${draft.status}`}
+            value={draft.status}
+            onChange={(e) => {
+              const status = e.target.value as IdeaStatus;
+              update("status", "status-changed", (i) => ({ ...i, status }), { immediate: true });
+            }}
+          >
+            {STATUS_ORDER.map((s) => (
+              <option key={s} value={s}>
+                {STATUS_LABELS[s]}
+              </option>
+            ))}
+          </select>
+        </label>
+        <SaveIndicator state={saveState} />
+        <button className="btn btn-primary" onClick={exportNow}>
+          <ExportIcon /> <span className="desktop-only">Exportieren</span>
+        </button>
+      </header>
+
+      <div className="detail">
+        <SectionNav idea={draft} />
+
+        <div className="detail-main">
+          <SectionCard
+            id="sec-pitch"
+            title="Pitch"
+            hint="Die Idee in ein bis zwei Sätzen."
+            empty={!draft.pitch.trim()}
+            onLeave={flush}
+          >
+            <textarea
+              className="textarea"
+              rows={2}
+              value={draft.pitch}
+              maxLength={LIMITS.shortText}
+              aria-label="Pitch"
+              onChange={(e) => setField("pitch", (i) => ({ ...i, pitch: e.target.value }))}
+            />
+            <div className="section-body">
+              <TagInput
+                tags={draft.tags}
+                onChange={(tags) => setField("tags", (i) => ({ ...i, tags }))}
+                placeholder="+ Schlagwort"
+              />
+            </div>
+          </SectionCard>
+
+          {draft.sections.map((section) => (
+            <SectionCard
+              key={section.id}
+              id={`sec-${section.id}`}
+              title={section.title}
+              hint={section.hint}
+              empty={!isSectionFilled(section)}
+              onLeave={flush}
+            >
+              <SectionEditor
+                section={section}
+                onChange={(content) =>
+                  setField(section.key, (i) => ({
+                    ...i,
+                    sections: i.sections.map((s) => (s.id === section.id ? { ...s, content } : s)),
+                  }))
+                }
+              />
+              <Assumptions items={draft.assumptions.filter((a) => a.sectionId === section.id)} />
+            </SectionCard>
+          ))}
+
+          <UnlinkedAssumptions idea={draft} />
+        </div>
+
+        <aside className="detail-aside">
+          <RatingCard
+            rating={draft.rating}
+            onLeave={flush}
+            onChange={(rating) => setField("rating", (i) => ({ ...i, rating }))}
+          />
+          <section className="card aside-card">
+            <h2>Exportieren</h2>
+            <p className="muted small">JSON zum Weiterbearbeiten in der Ideenbank.</p>
+            <div className="file-name">{ideaFileName(draft)}</div>
+            <button className="btn btn-dark" onClick={exportNow}>
+              Datei herunterladen
+            </button>
+          </section>
+          <HistoryCard idea={draft} />
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+function SaveIndicator({ state }: { state: SaveState }) {
+  switch (state.kind) {
+    case "saved":
+      return <span className="save-state muted">Gespeichert</span>;
+    case "pending":
+      return <span className="save-state muted">Ungespeicherte Änderungen</span>;
+    case "saving":
+      return <span className="save-state muted">Speichert …</span>;
+    case "error":
+      return (
+        <span className="save-state error" role="alert">
+          Nicht gespeichert: {state.message}
+        </span>
+      );
+  }
+}
+
+function SectionNav({ idea }: { idea: Idea }) {
+  const entries: { id: string; label: string; filled: boolean }[] = [
+    { id: "sec-pitch", label: "Pitch", filled: idea.pitch.trim().length > 0 },
+    ...idea.sections.map((s) => ({
+      id: `sec-${s.id}`,
+      label: s.title,
+      filled: isSectionFilled(s),
+    })),
+    { id: "sec-rating", label: "Bewertung", filled: idea.rating !== null },
+  ];
+  return (
+    <nav className="section-nav" aria-label="Abschnitte">
+      <div className="nav-heading">Abschnitte</div>
+      <ul>
+        {entries.map((e) => (
+          <li key={e.id}>
+            <button
+              className="nav-item"
+              onClick={() => document.getElementById(e.id)?.scrollIntoView({ behavior: "smooth" })}
+            >
+              <span>{e.label}</span>
+              {e.filled ? (
+                <CheckIcon className="check-done" width={16} height={16} aria-label="ausgefüllt" />
+              ) : (
+                <CircleIcon className="check-open" width={16} height={16} aria-label="offen" />
+              )}
+            </button>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+interface SectionCardProps {
+  id: string;
+  title: string;
+  hint?: string;
+  empty: boolean;
+  onLeave: () => unknown;
+  children: ReactNode;
+}
+
+/** Saves when focus leaves the card, not on every field change inside it. */
+function onFocusLeave(onLeave: () => unknown) {
+  return (e: FocusEvent<HTMLElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget as Node | null)) onLeave();
+  };
+}
+
+function SectionCard({ id, title, hint, empty, onLeave, children }: SectionCardProps) {
+  return (
+    <section
+      id={id}
+      className={empty ? "card section-card is-empty" : "card section-card"}
+      onBlur={onFocusLeave(onLeave)}
+    >
+      <h2>{title}</h2>
+      {hint && (
+        <p className="section-hint muted">
+          {empty && "Noch leer. "}
+          {hint}
+        </p>
+      )}
+      <div className="section-body">{children}</div>
+    </section>
+  );
+}
+
+function SectionEditor({
+  section,
+  onChange,
+}: {
+  section: Section;
+  onChange: (content: SectionContent) => void;
+}) {
+  const c = section.content;
+  const addLabel = ADD_LABELS[section.key];
+  switch (c.type) {
+    case "text":
+      return <TextEditor content={c} onChange={onChange} />;
+    case "list":
+      return <ListEditor content={c} onChange={onChange} addLabel={addLabel} />;
+    case "cards":
+      return <CardsEditor content={c} onChange={onChange} addLabel={addLabel} />;
+    case "tags":
+      return <TagsEditor content={c} onChange={onChange} />;
+    case "table":
+      return <TableEditor content={c} onChange={onChange} addLabel={addLabel} />;
+  }
+}
+
+function Assumptions({ items }: { items: Assumption[] }) {
+  return items.map((a) => (
+    <p key={a.id} className={`assumption ${a.status}`}>
+      <strong>Annahme:</strong> {a.text} {ASSUMPTION_LABELS[a.status]}.
+    </p>
+  ));
+}
+
+function UnlinkedAssumptions({ idea }: { idea: Idea }) {
+  const items = idea.assumptions.filter((a) => !a.sectionId);
+  if (items.length === 0) return null;
+  return (
+    <section className="card section-card">
+      <h2>Annahmen</h2>
+      <Assumptions items={items} />
+    </section>
+  );
+}
+
+const RATING_FIELDS: { key: "impact" | "confidence" | "ease"; label: string }[] = [
+  { key: "impact", label: "Impact" },
+  { key: "confidence", label: "Confidence" },
+  { key: "ease", label: "Ease" },
+];
+
+function RatingCard({
+  rating,
+  onChange,
+  onLeave,
+}: {
+  rating: IceRating | null;
+  onChange: (rating: IceRating | null) => void;
+  onLeave: () => unknown;
+}) {
+  const values = rating ?? DEFAULT_RATING;
+  return (
+    <section
+      id="sec-rating"
+      className={rating ? "card aside-card" : "card aside-card unrated"}
+      onBlur={onFocusLeave(onLeave)}
+    >
+      <div className="aside-head">
+        <h2>Bewertung</h2>
+        <span className="score">{formatScore(iceScore(rating))}</span>
+      </div>
+      {RATING_FIELDS.map((f) => (
+        <label key={f.key} className="slider">
+          <span className="slider-label">
+            <span>{f.label}</span>
+            <span>{rating ? `${values[f.key]} / 10` : "–"}</span>
+          </span>
+          <input
+            type="range"
+            min={1}
+            max={10}
+            step={1}
+            value={values[f.key]}
+            onChange={(e) => onChange({ ...values, [f.key]: Number(e.target.value) })}
+            onPointerUp={onLeave}
+          />
+        </label>
+      ))}
+      <p className="muted small">
+        ICE-Score: Durchschnitt aus Wirkung, Sicherheit der Annahmen und Umsetzbarkeit.
+        {!rating && " Noch nicht bewertet, Regler bewegen zum Bewerten."}
+      </p>
+      {rating && (
+        <button
+          className="link-btn"
+          style={{ padding: 0 }}
+          onClick={() => {
+            onChange(null);
+            onLeave();
+          }}
+        >
+          Bewertung zurücksetzen
+        </button>
+      )}
+    </section>
+  );
+}
+
+function HistoryCard({ idea }: { idea: Idea }) {
+  const [all, setAll] = useState(false);
+  const entries = [...idea.history].sort((a, b) => b.revision - a.revision);
+  const shown = all ? entries : entries.slice(0, 5);
+  return (
+    <section className="card aside-card">
+      <div className="aside-head">
+        <h2>Verlauf</h2>
+        <span className="muted small">Version {idea.revision}</span>
+      </div>
+      <ol className="history">
+        {shown.map((h) => (
+          <li key={h.id}>
+            <span className="avatar" aria-hidden="true">
+              {h.author.name.charAt(0).toLocaleUpperCase("de")}
+            </span>
+            <span className="history-text">
+              <strong>{h.author.name}</strong> {describeHistory(h, idea)}
+              {h.summary && <span className="muted"> · {h.summary}</span>}
+              <br />
+              <span className="muted small">{historyDate(h.at)}</span>
+            </span>
+          </li>
+        ))}
+      </ol>
+      {entries.length > 5 && (
+        <button className="link-btn" style={{ padding: "10px 0 0" }} onClick={() => setAll(!all)}>
+          {all ? "Weniger anzeigen" : `Alle ${entries.length} anzeigen`}
+        </button>
+      )}
+    </section>
+  );
+}

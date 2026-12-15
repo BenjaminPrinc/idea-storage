@@ -630,7 +630,9 @@ button {
 
 .detail-main {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 20px;
+  min-width: 0;
 }
 .section-card {
   padding: 26px 28px;
@@ -1136,4 +1138,11 @@ tr:focus-within .row-actions {
   .section-card {
     padding: 20px 16px;
   }
+}
+
+/* Single-line look, but wraps and grows with the text. */
+.grow {
+  resize: none;
+  field-sizing: content;
+  line-height: 1.45;
 }

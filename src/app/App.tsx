@@ -1,12 +1,15 @@
 import { useLiveQuery } from "dexie-react-hooks";
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Author, Idea } from "../model/schema";
 import { useAuthor } from "./author";
 import { AuthorDialog } from "./components/AuthorDialog";
 import { BulbIcon, ExportIcon, ImportIcon } from "./components/Icons";
+import { ImportDialog, type ImportPlan } from "./components/ImportDialog";
 import { NewIdeaDialog } from "./components/NewIdeaDialog";
 import { db } from "./db";
+import { downloadCollection, planImport, readErrorMessage, readIdeaFile } from "./importExport";
 import { navigate, useRoute } from "./router";
+import { Detail } from "./views/Detail";
 import { Overview } from "./views/Overview";
 
 const byUpdatedDesc = (a: Idea, b: Idea) => Date.parse(b.updatedAt) - Date.parse(a.updatedAt);
@@ -18,33 +21,117 @@ export function App() {
   return <Main author={author} />;
 }
 
+type DialogState =
+  { kind: "new" } | { kind: "author" } | { kind: "import"; plan: ImportPlan } | null;
+
 function Main({ author }: { author: Author }) {
   const route = useRoute();
   const ideas = useLiveQuery(async () => (await db.ideas.toArray()).sort(byUpdatedDesc), []);
-  const [dialog, setDialog] = useState<"new" | "author" | null>(null);
+  const [dialog, setDialog] = useState<DialogState>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
+
+  const importFiles = useCallback(async (files: File[]) => {
+    const plan: ImportPlan = { items: [], errors: [] };
+    for (const file of files) {
+      const result = await readIdeaFile(file);
+      if (result.ok) plan.items.push(...(await planImport(result.file)));
+      else plan.errors.push({ fileName: file.name, message: readErrorMessage(result) });
+    }
+    setDialog({ kind: "import", plan });
+  }, []);
+
+  const dragging = useFileDrop(importFiles);
+  const openPicker = () => fileInput.current?.click();
 
   if (!ideas) return null;
 
   return (
     <>
-      <div className="shell">
-        <Sidebar
-          author={author}
-          count={ideas.length}
-          onImport={() => {}}
-          onExportAll={() => {}}
-          onRename={() => setDialog("author")}
-        />
-        {route.name === "overview" ? (
-          <Overview ideas={ideas} onNewIdea={() => setDialog("new")} onImport={() => {}} />
-        ) : (
-          <main>Detail {route.id}</main>
-        )}
-      </div>
-      {dialog === "new" && <NewIdeaDialog author={author} onClose={() => setDialog(null)} />}
-      {dialog === "author" && <AuthorDialog author={author} onClose={() => setDialog(null)} />}
+      {route.name === "overview" ? (
+        <div className="shell">
+          <Sidebar
+            author={author}
+            count={ideas.length}
+            onImport={openPicker}
+            onExportAll={() => downloadCollection(ideas, author)}
+            onRename={() => setDialog({ kind: "author" })}
+          />
+          <Overview
+            ideas={ideas}
+            onNewIdea={() => setDialog({ kind: "new" })}
+            onImport={openPicker}
+          />
+        </div>
+      ) : (
+        <Detail key={route.id} id={route.id} author={author} />
+      )}
+
+      <input
+        ref={fileInput}
+        type="file"
+        accept=".json,application/json"
+        multiple
+        hidden
+        onChange={(e) => {
+          const files = [...(e.target.files ?? [])];
+          e.target.value = "";
+          if (files.length) void importFiles(files);
+        }}
+      />
+      {dragging && <div className="drop-overlay">Datei loslassen zum Importieren</div>}
+
+      {dialog?.kind === "new" && <NewIdeaDialog author={author} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "author" && (
+        <AuthorDialog author={author} onClose={() => setDialog(null)} />
+      )}
+      {dialog?.kind === "import" && (
+        <ImportDialog plan={dialog.plan} author={author} onClose={() => setDialog(null)} />
+      )}
     </>
   );
+}
+
+/** Window-wide drag & drop of files. Returns whether files are dragged over the page. */
+function useFileDrop(onFiles: (files: File[]) => void): boolean {
+  const [dragging, setDragging] = useState(false);
+
+  useEffect(() => {
+    let depth = 0;
+    const hasFiles = (e: DragEvent) => e.dataTransfer?.types.includes("Files") ?? false;
+    const onEnter = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth++;
+      setDragging(true);
+    };
+    const onLeave = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      depth = Math.max(0, depth - 1);
+      if (depth === 0) setDragging(false);
+    };
+    const onOver = (e: DragEvent) => {
+      if (hasFiles(e)) e.preventDefault();
+    };
+    const onDrop = (e: DragEvent) => {
+      if (!hasFiles(e)) return;
+      e.preventDefault();
+      depth = 0;
+      setDragging(false);
+      const files = [...(e.dataTransfer?.files ?? [])];
+      if (files.length) onFiles(files);
+    };
+    window.addEventListener("dragenter", onEnter);
+    window.addEventListener("dragleave", onLeave);
+    window.addEventListener("dragover", onOver);
+    window.addEventListener("drop", onDrop);
+    return () => {
+      window.removeEventListener("dragenter", onEnter);
+      window.removeEventListener("dragleave", onLeave);
+      window.removeEventListener("dragover", onOver);
+      window.removeEventListener("drop", onDrop);
+    };
+  }, [onFiles]);
+
+  return dragging;
 }
 
 interface SidebarProps {
