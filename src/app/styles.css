@@ -1447,3 +1447,30 @@ tr:focus-within .row-actions {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+
+/* ---------- Full history dialog ---------- */
+
+.history-full {
+  max-height: min(60vh, 560px);
+  overflow-y: auto;
+  padding-right: 4px;
+}
+.history-count {
+  margin-left: 6px;
+  padding: 0 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--primary);
+  font-size: 12px;
+  line-height: 20px;
+}
+.history-count:hover {
+  border-color: var(--primary);
+}
+.history-entries {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  display: grid;
+  gap: 2px;
+}

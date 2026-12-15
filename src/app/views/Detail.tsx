@@ -14,6 +14,7 @@ import {
 import { groupOf, insertSection, removeSection } from "../catalog";
 import { AddSectionDialog } from "../components/AddSectionDialog";
 import { ColorPicker } from "../components/ColorPicker";
+import { Dialog } from "../components/Dialog";
 import {
   BackIcon,
   CheckIcon,
@@ -30,7 +31,9 @@ import {
   describeHistory,
   formatScore,
   groupHistory,
+  historyDate,
   historyRange,
+  type HistoryGroup,
 } from "../format";
 import { downloadIdea, ideaFileName } from "../importExport";
 import { navigate } from "../router";
@@ -656,10 +659,68 @@ function RatingCard({
   );
 }
 
+function HistoryRow({
+  group,
+  idea,
+  expandable,
+}: {
+  group: HistoryGroup;
+  idea: Idea;
+  expandable?: boolean;
+}) {
+  const { latest, oldest, entries } = group;
+  const [open, setOpen] = useState(false);
+  const summaries = [...new Set(entries.map((e) => e.summary).filter(Boolean))];
+  const many = entries.length > 1;
+  return (
+    <li>
+      <span className="avatar" aria-hidden="true">
+        {latest.author.name.charAt(0).toLocaleUpperCase("de")}
+      </span>
+      <span className="history-text">
+        <strong>{latest.author.name}</strong> {describeHistory(latest, idea)}
+        {many &&
+          (expandable ? (
+            <button
+              type="button"
+              className="history-count"
+              aria-expanded={open}
+              onClick={() => setOpen(!open)}
+            >
+              {entries.length}× {open ? "zuklappen" : "einzeln zeigen"}
+            </button>
+          ) : (
+            <span className="muted"> ({entries.length}×)</span>
+          ))}
+        {summaries.length > 0 && <span className="muted"> · {summaries.join(" · ")}</span>}
+        <br />
+        <span className="muted small">
+          {historyRange(oldest.at, latest.at)}
+          {expandable &&
+            (many
+              ? ` · Version ${oldest.revision}–${latest.revision}`
+              : ` · Version ${latest.revision}`)}
+        </span>
+        {expandable && open && (
+          <ol className="history-entries small muted">
+            {entries.map((e) => (
+              <li key={e.id}>
+                {historyDate(e.at)} · Version {e.revision}
+                {e.summary && ` · ${e.summary}`}
+              </li>
+            ))}
+          </ol>
+        )}
+      </span>
+    </li>
+  );
+}
+
+const HISTORY_PREVIEW = 5;
+
 function HistoryCard({ idea }: { idea: Idea }) {
-  const [all, setAll] = useState(false);
+  const [dialog, setDialog] = useState(false);
   const groups = groupHistory(idea.history);
-  const shown = all ? groups : groups.slice(0, 5);
   return (
     <section className="card aside-card">
       <div className="aside-head">
@@ -667,28 +728,36 @@ function HistoryCard({ idea }: { idea: Idea }) {
         <span className="muted small">Version {idea.revision}</span>
       </div>
       <ol className="history">
-        {shown.map(({ latest, oldest, entries }) => {
-          const summaries = [...new Set(entries.map((e) => e.summary).filter(Boolean))];
-          return (
-            <li key={latest.id}>
-              <span className="avatar" aria-hidden="true">
-                {latest.author.name.charAt(0).toLocaleUpperCase("de")}
-              </span>
-              <span className="history-text">
-                <strong>{latest.author.name}</strong> {describeHistory(latest, idea)}
-                {entries.length > 1 && <span className="muted"> ({entries.length}×)</span>}
-                {summaries.length > 0 && <span className="muted"> · {summaries.join(" · ")}</span>}
-                <br />
-                <span className="muted small">{historyRange(oldest.at, latest.at)}</span>
-              </span>
-            </li>
-          );
-        })}
+        {groups.slice(0, HISTORY_PREVIEW).map((g) => (
+          <HistoryRow key={g.latest.id} group={g} idea={idea} />
+        ))}
       </ol>
-      {groups.length > 5 && (
-        <button className="link-btn" style={{ padding: "10px 0 0" }} onClick={() => setAll(!all)}>
-          {all ? "Weniger anzeigen" : `Alle ${groups.length} anzeigen`}
+      {groups.length > HISTORY_PREVIEW && (
+        <button
+          className="link-btn"
+          style={{ padding: "10px 0 0" }}
+          onClick={() => setDialog(true)}
+        >
+          Alle {groups.length} anzeigen
         </button>
+      )}
+      {dialog && (
+        <Dialog title={`Verlauf: ${idea.title}`} onClose={() => setDialog(false)} wide>
+          <p className="muted small">
+            {idea.history.length} Änderungen, aktuell Version {idea.revision}. Gleichartige
+            Änderungen kurz hintereinander sind zusammengefasst.
+          </p>
+          <ol className="history history-full">
+            {groups.map((g) => (
+              <HistoryRow key={g.latest.id} group={g} idea={idea} expandable />
+            ))}
+          </ol>
+          <div className="dialog-actions">
+            <button type="button" className="btn" onClick={() => setDialog(false)} autoFocus>
+              Schließen
+            </button>
+          </div>
+        </Dialog>
       )}
     </section>
   );

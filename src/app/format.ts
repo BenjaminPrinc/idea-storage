@@ -70,8 +70,9 @@ export function historyDate(iso: string, now = new Date()): string {
 export function historyRange(fromIso: string, toIso: string, now = new Date()): string {
   const from = new Date(fromIso);
   const to = new Date(toIso);
-  if (from.getTime() === to.getTime()) return historyDate(toIso, now);
   if (startOfDay(from) === startOfDay(to)) {
+    // Same minute: "heute, 17:50" instead of "heute, 17:50–17:50".
+    if (timeFmt.format(from) === timeFmt.format(to)) return historyDate(toIso, now);
     return `${historyDate(fromIso, now)}–${timeFmt.format(to)}`;
   }
   return `${historyDate(fromIso, now)} bis ${historyDate(toIso, now)}`;
