@@ -16,7 +16,12 @@ Before you open a pull request, make sure all checks pass (the CI runs the same)
 npm run format:check
 npm run check
 npm run build
+npm run test:e2e
 ```
+
+Browser tests live in `tests/e2e/` and run against the production build (port 4174).
+Locally they use the installed Chrome; set `CI=1` to use Playwright's Chromium instead
+(`npx playwright install chromium` once). New features should come with a test there.
 
 ## Commit messages
 
@@ -31,7 +36,7 @@ We use [Conventional Commits](https://www.conventionalcommits.org/):
 - **Types:** `feat`, `fix`, `docs`, `style`, `refactor`, `perf`, `test`, `build`, `ci`,
   `chore`
 - **Scopes** (optional): `model`, `storage`, `overview`, `detail`, `import`, `export`,
-  `pwa`
+  `pwa`, `e2e`
 - Subject: imperative, lower case, no trailing period, at most 72 characters
 - One logical change per commit; every commit should build
 

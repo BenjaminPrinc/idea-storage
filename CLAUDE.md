@@ -9,6 +9,8 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - `npm run check`: validates the model and example, regenerates `schema/idea-file.schema.json`
 - `npm run typecheck`: `tsc -b` over `tsconfig.app.json` (src) and `tsconfig.node.json`
   (scripts, model, configs)
+- `npm run test:e2e`: Playwright tests in `tests/e2e/` against the production build on port
+  4174 (local Chrome; `CI=1` uses Playwright's Chromium). Add a test for every new feature.
 - `npm run format` / `npm run format:check` (Prettier; `src/model/`, `scripts/check.ts`,
   `schema/`, `examples/`, `docs/FORMAT.md` are excluded so they stay byte-identical)
 
@@ -56,4 +58,3 @@ Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.
 - `npm audit`: moderate findings in `workbox-build` → `glob`/`minimatch`, build-time only;
   revisit when vite-plugin-pwa updates
 - GitHub Pages deployment (workflow + final base path; the app already uses relative paths)
-- Automated browser tests (Playwright) for the flows verified manually in milestone 1
