@@ -1503,3 +1503,55 @@ tr:focus-within .row-actions {
   background: var(--surface);
   border: 1px solid var(--primary);
 }
+
+/* ---------- Title field and delete ---------- */
+
+.title-field {
+  position: relative;
+  flex: 1;
+  min-width: 120px;
+}
+.title-field .title-input {
+  width: 100%;
+}
+.title-input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.title-error {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 8px;
+  z-index: 15;
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--danger);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+.field input[aria-invalid="true"] {
+  border-color: var(--danger);
+}
+.delete-idea {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--danger);
+  font-weight: 500;
+}
+.delete-idea:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+}
+@media (max-width: 800px) {
+  .title-field {
+    order: 5;
+    flex-basis: 100%;
+  }
+}

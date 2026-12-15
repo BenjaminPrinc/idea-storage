@@ -12,6 +12,7 @@ import {
   type SectionDefinition,
 } from "../../model/schema";
 import { groupOf, insertSection, removeSection } from "../catalog";
+import { deleteIdea } from "../db";
 import { AddSectionDialog } from "../components/AddSectionDialog";
 import { ColorPicker } from "../components/ColorPicker";
 import { Dialog } from "../components/Dialog";
@@ -30,6 +31,8 @@ import {
   STATUS_ORDER,
   describeHistory,
   formatScore,
+  TITLE_TAKEN,
+  titleKey,
   groupHistory,
   historyDate,
   historyRange,
@@ -74,11 +77,14 @@ const DEFAULT_RATING: IceRating = { model: "ice", impact: 5, confidence: 5, ease
 interface Props {
   id: string;
   author: Author;
+  /** Titles of the other ideas (see titleKey), to keep titles unique. */
+  taken: Set<string>;
 }
 
-export function Detail({ id, author }: Props) {
-  const { stored, draft, saveState, update, flush } = useIdeaDraft(id, author);
+export function Detail({ id, author, taken }: Props) {
+  const { stored, draft, saveState, update, flush, discard } = useIdeaDraft(id, author);
   const [adding, setAdding] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const fold = useCollapsed(id);
 
   if (stored === undefined) return null;
@@ -119,6 +125,12 @@ export function Detail({ id, author }: Props) {
     );
   };
 
+  const deleteNow = async () => {
+    discard(); // otherwise the unmount flush would write the idea again
+    await deleteIdea(draft.id);
+    navigate({ name: "overview" });
+  };
+
   const removeSectionNow = (section: Section) =>
     update(section.key, "section-removed", (i) => removeSection(i, section.id), {
       immediate: true,
@@ -136,6 +148,7 @@ export function Detail({ id, author }: Props) {
         </button>
         <TitleInput
           title={draft.title}
+          isTaken={(value) => taken.has(titleKey(value))}
           onChange={(title) => setField("title", (i) => ({ ...i, title }))}
           onLeave={() => flush(["title"])}
         />
@@ -260,8 +273,34 @@ export function Detail({ id, author }: Props) {
             </button>
           </section>
           <HistoryCard idea={draft} />
+          <button type="button" className="delete-idea" onClick={() => setDeleting(true)}>
+            <TrashIcon width={16} height={16} /> Idee löschen
+          </button>
         </aside>
       </div>
+      {deleting && (
+        <Dialog title="Idee löschen?" onClose={() => setDeleting(false)}>
+          <p>
+            <strong>{draft.title}</strong> wird von diesem Gerät gelöscht. Das lässt sich nicht
+            rückgängig machen.
+          </p>
+          <p className="muted small">
+            Wer die Idee als Datei bekommen hat, behält seine Kopie. Exportiere sie vorher, wenn du
+            sie aufheben willst.
+          </p>
+          <div className="dialog-actions">
+            <button type="button" className="btn" onClick={() => setDeleting(false)} autoFocus>
+              Abbrechen
+            </button>
+            <button type="button" className="btn" onClick={exportNow}>
+              <ExportIcon /> Exportieren
+            </button>
+            <button type="button" className="btn btn-danger" onClick={deleteNow}>
+              Endgültig löschen
+            </button>
+          </div>
+        </Dialog>
+      )}
       {adding && (
         <AddSectionDialog
           existingKeys={new Set(draft.sections.map((s) => s.key))}
@@ -279,37 +318,51 @@ export function Detail({ id, author }: Props) {
  */
 function TitleInput({
   title,
+  isTaken,
   onChange,
   onLeave,
 }: {
   title: string;
+  isTaken: (value: string) => boolean;
   onChange: (title: string) => void;
   onLeave: () => unknown;
 }) {
   const [value, setValue] = useState(title);
   const ref = useRef<HTMLInputElement>(null);
+  const duplicate = value.trim() !== "" && isTaken(value);
 
   // Follow outside changes (e.g. an import) unless the user is typing.
   useEffect(() => {
     if (document.activeElement !== ref.current) setValue(title);
   }, [title]);
 
+  // Empty or duplicate titles never reach the draft; on blur the last valid one returns.
   return (
-    <input
-      ref={ref}
-      className="title-input"
-      value={value}
-      maxLength={LIMITS.title}
-      aria-label="Titel"
-      onChange={(e) => {
-        setValue(e.target.value);
-        if (e.target.value.trim()) onChange(e.target.value);
-      }}
-      onBlur={() => {
-        if (!value.trim()) setValue(title);
-        onLeave();
-      }}
-    />
+    <div className="title-field">
+      <input
+        ref={ref}
+        className="title-input"
+        value={value}
+        maxLength={LIMITS.title}
+        aria-label="Titel"
+        aria-invalid={duplicate}
+        aria-describedby={duplicate ? "title-error" : undefined}
+        onChange={(e) => {
+          const next = e.target.value;
+          setValue(next);
+          if (next.trim() && !isTaken(next)) onChange(next);
+        }}
+        onBlur={() => {
+          if (!value.trim() || duplicate) setValue(title);
+          onLeave();
+        }}
+      />
+      {duplicate && (
+        <span id="title-error" className="title-error" role="alert">
+          {TITLE_TAKEN}
+        </span>
+      )}
+    </div>
   );
 }
 

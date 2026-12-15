@@ -10,7 +10,7 @@ import {
 } from "../model/logic";
 import { IdeaFile, LIMITS, type Author, type Idea } from "../model/schema";
 import { db, saveIdea } from "./db";
-import { fileSlug } from "./format";
+import { fileSlug, takenTitles, titleKey } from "./format";
 
 // ---------------------------------------------------------------------------
 // Export
@@ -117,9 +117,18 @@ export const DECISION_LABELS: Record<ImportItem["decision"], string> = {
 
 export type ImportOutcome = { title: string; ok: boolean; message: string };
 
-function copyOf(idea: Idea, author: Author): Idea {
-  const suffix = " (Kopie)";
-  const title = idea.title.slice(0, LIMITS.title - suffix.length).trimEnd() + suffix;
+/** "Titel (Kopie)", "Titel (Kopie 2)", ... whichever is still free. */
+async function copyTitle(title: string): Promise<string> {
+  const taken = takenTitles(await db.ideas.toArray());
+  for (let n = 1; ; n++) {
+    const suffix = n === 1 ? " (Kopie)" : ` (Kopie ${n})`;
+    const candidate = title.slice(0, LIMITS.title - suffix.length).trimEnd() + suffix;
+    if (!taken.has(titleKey(candidate))) return candidate;
+  }
+}
+
+async function copyOf(idea: Idea, author: Author): Promise<Idea> {
+  const title = await copyTitle(idea.title);
   return commit(
     { ...idea, id: crypto.randomUUID(), title },
     author,
@@ -160,7 +169,7 @@ export async function applyImport(
           overwrite = true;
           message = "Durch importierte Version ersetzt";
         } else if (choice === "keep-both") {
-          toSave = copyOf(item.incoming, author);
+          toSave = await copyOf(item.incoming, author);
           message = "Als Kopie hinzugefügt";
         } else {
           message = "Deine Version behalten";

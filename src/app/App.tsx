@@ -8,6 +8,7 @@ import { ImportDialog, type ImportPlan } from "./components/ImportDialog";
 import { NewIdeaDialog } from "./components/NewIdeaDialog";
 import { db } from "./db";
 import { downloadCollection, planImport, readErrorMessage, readIdeaFile } from "./importExport";
+import { takenTitles } from "./format";
 import { navigate, useRoute } from "./router";
 import { Detail } from "./views/Detail";
 import { Overview } from "./views/Overview";
@@ -63,7 +64,7 @@ function Main({ author }: { author: Author }) {
           />
         </div>
       ) : (
-        <Detail key={route.id} id={route.id} author={author} />
+        <Detail key={route.id} id={route.id} author={author} taken={takenTitles(ideas, route.id)} />
       )}
 
       <input
@@ -80,7 +81,9 @@ function Main({ author }: { author: Author }) {
       />
       {dragging && <div className="drop-overlay">Datei loslassen zum Importieren</div>}
 
-      {dialog?.kind === "new" && <NewIdeaDialog author={author} onClose={() => setDialog(null)} />}
+      {dialog?.kind === "new" && (
+        <NewIdeaDialog author={author} taken={takenTitles(ideas)} onClose={() => setDialog(null)} />
+      )}
       {dialog?.kind === "author" && (
         <AuthorDialog author={author} onClose={() => setDialog(null)} />
       )}

@@ -59,6 +59,11 @@ export async function saveIdea(
   });
 }
 
+/** Removes an idea from this device. There is no undo; export it first to keep it. */
+export async function deleteIdea(id: string): Promise<void> {
+  await db.ideas.delete(id);
+}
+
 function describeIssue(issue: { path: PropertyKey[]; code: string; message: string }): string {
   const path = issue.path.map(String);
   if (path[0] === "title") return "Der Titel darf nicht leer sein.";

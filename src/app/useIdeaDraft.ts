@@ -78,6 +78,8 @@ export function useIdeaDraft(id: string, author: Author) {
   const savedRef = useRef<Idea | null>(null);
   const pending = useRef(new Map<string, HistoryAction>());
   const saving = useRef(false);
+  /** Set when the idea is deleted: nothing may be written any more. */
+  const discarded = useRef(false);
   const timer = useRef<number | undefined>(undefined);
   const chain = useRef<Promise<Idea | null>>(Promise.resolve(null));
   const authorRef = useRef(author);
@@ -109,7 +111,7 @@ export function useIdeaDraft(id: string, author: Author) {
   const runFlush = useCallback(async (targets: string[]): Promise<Idea | null> => {
     const snapshot = draftRef.current;
     const saved = savedRef.current;
-    if (!snapshot || !saved) return null;
+    if (!snapshot || !saved || discarded.current) return null;
 
     // Only targets that are still pending; skip those that ended up unchanged,
     // e.g. an entry added and removed again.
@@ -212,5 +214,12 @@ export function useIdeaDraft(id: string, author: Author) {
     };
   }, [flush]);
 
-  return { stored, draft, saveState, update, flush };
+  /** Drops pending edits for good, e.g. before the idea is deleted. */
+  const discard = useCallback(() => {
+    discarded.current = true;
+    window.clearTimeout(timer.current);
+    pending.current.clear();
+  }, []);
+
+  return { stored, draft, saveState, update, flush, discard };
 }

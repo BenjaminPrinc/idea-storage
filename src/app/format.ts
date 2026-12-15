@@ -116,6 +116,18 @@ export function groupHistory(history: HistoryEntry[]): HistoryGroup[] {
   return groups;
 }
 
+/** Comparison key for titles: trimmed, single spaces, case-insensitive. */
+export function titleKey(title: string): string {
+  return title.trim().replace(/\s+/g, " ").toLocaleLowerCase("de");
+}
+
+/** Titles in use by ideas other than `exceptId`, as comparison keys. */
+export function takenTitles(ideas: Idea[], exceptId?: string): Set<string> {
+  return new Set(ideas.filter((i) => i.id !== exceptId).map((i) => titleKey(i.title)));
+}
+
+export const TITLE_TAKEN = "Es gibt schon eine Idee mit diesem Titel.";
+
 export function lastEntry(idea: Idea): HistoryEntry {
   return idea.history.reduce((a, b) => (b.revision > a.revision ? b : a));
 }
