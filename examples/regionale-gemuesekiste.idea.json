@@ -1,6 +1,6 @@
 {
   "$schema": "../schema/idea-file.schema.json",
-  "format": "ideenbank",
+  "format": "ideastorage",
   "formatVersion": 1,
   "kind": "idea",
   "exportedAt": "2026-12-13T18:40:00+01:00",

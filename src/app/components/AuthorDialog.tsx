@@ -14,7 +14,7 @@ export function AuthorDialog({ author, onClose }: Props) {
   const [error, setError] = useState("");
 
   return (
-    <Dialog title={author ? "Namen ändern" : "Willkommen bei der Ideenbank"} onClose={onClose}>
+    <Dialog title={author ? "Namen ändern" : "Willkommen bei IdeaStorage"} onClose={onClose}>
       <form
         onSubmit={async (e) => {
           e.preventDefault();

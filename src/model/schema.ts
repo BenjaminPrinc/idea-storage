@@ -1,5 +1,5 @@
 /**
- * Ideenbank data model, format version 1.
+ * IdeaStorage data model, format version 1.
  *
  * Design rules:
  * - An idea file is self-contained: every section carries its own title and
@@ -12,7 +12,7 @@
  */
 import { z } from "zod";
 
-export const FORMAT = "ideenbank" as const;
+export const FORMAT = "ideastorage" as const;
 export const FORMAT_VERSION = 1 as const;
 
 /** Upper bounds against oversized or manipulated files. */

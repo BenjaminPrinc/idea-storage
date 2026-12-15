@@ -12,8 +12,8 @@ export default defineConfig({
       registerType: "autoUpdate",
       includeAssets: ["favicon.ico", "favicon.svg", "apple-touch-icon-180x180.png"],
       manifest: {
-        name: "Ideenbank",
-        short_name: "Ideenbank",
+        name: "IdeaStorage",
+        short_name: "IdeaStorage",
         description: "Business-Ideen strukturiert erfassen, bewerten und als Datei weitergeben.",
         lang: "de",
         start_url: "./",

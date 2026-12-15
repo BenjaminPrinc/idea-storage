@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for helping with Ideenbank. Code, comments and commit messages are in English,
+Thanks for helping with IdeaStorage. Code, comments and commit messages are in English,
 user-facing texts are in German.
 
 ## Setup

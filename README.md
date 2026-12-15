@@ -1,4 +1,4 @@
-# Ideenbank
+# IdeaStorage
 
 Open-Source-PWA, um Business-Ideen strukturiert zu erfassen, zu bewerten und als Datei
 weiterzugeben.

@@ -10,7 +10,7 @@
         },
         "format": {
           "type": "string",
-          "const": "ideenbank"
+          "const": "ideastorage"
         },
         "formatVersion": {
           "type": "number",
@@ -529,7 +529,7 @@
         },
         "format": {
           "type": "string",
-          "const": "ideenbank"
+          "const": "ideastorage"
         },
         "formatVersion": {
           "type": "number",

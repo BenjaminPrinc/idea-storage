@@ -1,4 +1,4 @@
-# Ideenbank – notes for Claude
+# IdeaStorage – notes for Claude
 
 Local-first PWA for business ideas. No backend, no login, data in IndexedDB (Dexie).
 Stack: Vite, TypeScript 7, React 19, vite-plugin-pwa, Dexie, Zod 4.

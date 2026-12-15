@@ -1,6 +1,6 @@
-# Ideenbank file format, version 1
+# IdeaStorage file format, version 1
 
-An Ideenbank file is UTF-8 JSON with the extension `.idea.json`.
+An IdeaStorage file is UTF-8 JSON with the extension `.idea.json`.
 The authoritative definition is `src/model/schema.ts`; `schema/idea-file.schema.json`
 is generated from it for editors and other tools.
 
@@ -8,7 +8,7 @@ is generated from it for editors and other tools.
 
 ```
 IdeaFile                      envelope, kind "idea" or "collection"
-├─ format: "ideenbank"
+├─ format: "ideastorage"
 ├─ formatVersion: 1
 ├─ exportedAt, exportedBy
 └─ idea | ideas[]

@@ -170,7 +170,7 @@ export function Detail({ id, author }: Props) {
           />
           <section className="card aside-card">
             <h2>Exportieren</h2>
-            <p className="muted small">JSON zum Weiterbearbeiten in der Ideenbank.</p>
+            <p className="muted small">JSON zum Weiterbearbeiten in IdeaStorage.</p>
             <div className="file-name">{ideaFileName(draft)}</div>
             <button className="btn btn-dark" onClick={exportNow}>
               Datei herunterladen

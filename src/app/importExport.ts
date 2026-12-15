@@ -41,7 +41,7 @@ export function downloadIdea(idea: Idea, author: Author) {
 export function downloadCollection(ideas: Idea[], author: Author) {
   const file = IdeaFile.parse(exportCollection(ideas, author));
   const date = new Date().toISOString().slice(0, 10);
-  download(`ideenbank-${date}.idea.json`, file);
+  download(`ideastorage-${date}.idea.json`, file);
 }
 
 // ---------------------------------------------------------------------------
@@ -70,10 +70,10 @@ export function readErrorMessage(result: Exclude<ReadResult, { ok: true }>): str
       return "Die Datei konnte nicht gelesen werden.";
     case "not-json":
       return "Die Datei ist kein gültiges JSON.";
-    case "not-ideenbank":
-      return "Das ist keine Ideenbank-Datei.";
+    case "not-ideastorage":
+      return "Das ist keine IdeaStorage-Datei.";
     case "newer-version":
-      return "Die Datei stammt aus einer neueren Version der Ideenbank. Bitte aktualisiere die App.";
+      return "Die Datei stammt aus einer neueren Version von IdeaStorage. Bitte aktualisiere die App.";
     case "invalid":
       return result.detail === "file too large"
         ? `Die Datei ist größer als ${MAX_FILE_BYTES / 1024 / 1024} MB.`

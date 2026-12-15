@@ -124,7 +124,7 @@ export function exportCollection(ideas: Idea[], author: Author): IdeaFileType {
 
 export type ParseResult =
   | { ok: true; file: IdeaFileType }
-  | { ok: false; reason: "not-json" | "not-ideenbank" | "newer-version" | "invalid"; detail?: string };
+  | { ok: false; reason: "not-json" | "not-ideastorage" | "newer-version" | "invalid"; detail?: string };
 
 /** Max accepted file size in bytes, checked before JSON.parse. */
 export const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -141,7 +141,7 @@ export function parseIdeaFile(text: string): ParseResult {
     return { ok: false, reason: "not-json" };
   }
   if (typeof data !== "object" || data === null || (data as { format?: unknown }).format !== FORMAT) {
-    return { ok: false, reason: "not-ideenbank" };
+    return { ok: false, reason: "not-ideastorage" };
   }
   const version = (data as { formatVersion?: unknown }).formatVersion;
   if (typeof version === "number" && version > FORMAT_VERSION) {

@@ -149,7 +149,7 @@ function Sidebar({ author, count, onImport, onExportAll, onRename }: SidebarProp
         <span className="brand-logo">
           <BulbIcon />
         </span>
-        Ideenbank
+        IdeaStorage
       </div>
       <nav aria-label="Hauptnavigation">
         <button

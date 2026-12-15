@@ -7,12 +7,12 @@ interface Setting {
   value: unknown;
 }
 
-class IdeenbankDB extends Dexie {
+class IdeaStorageDB extends Dexie {
   ideas!: EntityTable<IdeaType, "id">;
   settings!: EntityTable<Setting, "key">;
 
   constructor() {
-    super("ideenbank");
+    super("ideastorage");
     this.version(1).stores({
       ideas: "id, status, updatedAt",
       settings: "key",
@@ -20,7 +20,7 @@ class IdeenbankDB extends Dexie {
   }
 }
 
-export const db = new IdeenbankDB();
+export const db = new IdeaStorageDB();
 
 export type SaveResult =
   { ok: true; idea: IdeaType } | { ok: false; message: string; conflict?: boolean };
