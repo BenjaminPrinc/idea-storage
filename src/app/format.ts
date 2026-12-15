@@ -52,12 +52,17 @@ const dateYearFmt = new Intl.DateTimeFormat("de-DE", {
   year: "numeric",
 });
 
-/** Relative for the last week, otherwise "28. November". */
+const timeFmt = new Intl.DateTimeFormat("de-DE", { hour: "2-digit", minute: "2-digit" });
+
+/** "heute, 14:32" for the last week, otherwise "28. November, 14:32" (local time). */
 export function historyDate(iso: string, now = new Date()): string {
   const d = new Date(iso);
   const days = Math.round((startOfDay(now) - startOfDay(d)) / DAY);
-  if (days < 7) return relativeDay(iso, now);
-  return (d.getFullYear() === now.getFullYear() ? dateFmt : dateYearFmt).format(d);
+  const day =
+    days < 7
+      ? relativeDay(iso, now)
+      : (d.getFullYear() === now.getFullYear() ? dateFmt : dateYearFmt).format(d);
+  return `${day}, ${timeFmt.format(d)}`;
 }
 
 export function lastEntry(idea: Idea): HistoryEntry {
