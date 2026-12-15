@@ -12,6 +12,13 @@ export type SaveState =
 
 export type Recipe = (idea: Idea) => Idea;
 
+/** Value a commit target refers to: a section (by key) or a top-level field. */
+function targetValue(idea: Idea, target: string): string {
+  const section = idea.sections.find((s) => s.key === target);
+  const value = section ? section.content : (idea as Record<string, unknown>)[target];
+  return JSON.stringify(value ?? null);
+}
+
 /**
  * Local working copy of one idea.
  *
@@ -29,6 +36,8 @@ export function useIdeaDraft(id: string, author: Author) {
   const [saveState, setSaveState] = useState<SaveState>({ kind: "saved" });
 
   const draftRef = useRef<Idea | null>(null);
+  /** Last version known to be in the database. */
+  const savedRef = useRef<Idea | null>(null);
   const pending = useRef(new Map<string, HistoryAction>());
   const saving = useRef(false);
   const timer = useRef<number | undefined>(undefined);
@@ -47,7 +56,10 @@ export function useIdeaDraft(id: string, author: Author) {
     if (!stored) return;
     const cur = draftRef.current;
     const outdated = !cur || cur.id !== stored.id || cur.revision !== stored.revision;
-    if (outdated && pending.current.size === 0 && !saving.current) setBoth(stored);
+    if (outdated && pending.current.size === 0 && !saving.current) {
+      savedRef.current = stored;
+      setBoth(stored);
+    }
   }, [stored]);
 
   const runFlush = useCallback(async (): Promise<Idea | null> => {
@@ -56,8 +68,16 @@ export function useIdeaDraft(id: string, author: Author) {
     if (!snapshot) return null;
     if (pending.current.size === 0) return snapshot;
 
-    const batch = [...pending.current];
+    // Skip targets that ended up unchanged, e.g. an entry added and removed again.
+    const saved = savedRef.current;
+    const batch = [...pending.current].filter(
+      ([target]) => !saved || targetValue(saved, target) !== targetValue(snapshot, target),
+    );
     pending.current.clear();
+    if (batch.length === 0) {
+      setSaveState({ kind: "saved" });
+      return saved ?? snapshot;
+    }
     saving.current = true;
     setSaveState({ kind: "saving" });
 
@@ -87,6 +107,7 @@ export function useIdeaDraft(id: string, author: Author) {
             updatedAt: result.idea.updatedAt,
             history: result.idea.history,
           };
+    savedRef.current = result.idea;
     setBoth(merged);
     setSaveState({ kind: pending.current.size > 0 ? "pending" : "saved" });
     return result.idea;

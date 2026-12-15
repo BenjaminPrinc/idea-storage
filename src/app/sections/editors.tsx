@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type FocusEvent } from "react";
 import { LIMITS, type SectionContent } from "../../model/schema";
 import { CloseIcon, DownIcon, PlusIcon, UpIcon } from "../components/Icons";
 
@@ -17,6 +17,19 @@ function move<T>(arr: T[], from: number, to: number): T[] {
   next.splice(to, 0, item);
   return next;
 }
+
+/**
+ * Removes an entry that is still empty when focus leaves it, so clicking
+ * "hinzufügen" and then elsewhere leaves no blank rows behind.
+ */
+function removeIfEmptyOnLeave(isEmpty: () => boolean, remove: () => void) {
+  return (e: FocusEvent<HTMLElement>) => {
+    if (e.currentTarget.contains(e.relatedTarget as Node | null)) return;
+    if (isEmpty()) remove();
+  };
+}
+
+const blank = (text: string) => text.trim().length === 0;
 
 function RowActions({
   index,
@@ -106,7 +119,14 @@ export function ListEditor({
       {items.length > 0 && (
         <ol className="list">
           {items.map((item, i) => (
-            <li key={item.id} className="list-item">
+            <li
+              key={item.id}
+              className="list-item"
+              onBlur={removeIfEmptyOnLeave(
+                () => blank(item.text),
+                () => set(items.filter((it) => it.id !== item.id)),
+              )}
+            >
               <span className="list-number">{i + 1}</span>
               <textarea
                 className="input-plain grow"
@@ -121,7 +141,7 @@ export function ListEditor({
                 onKeyDown={(e) => {
                   if (e.key === "Enter" && !e.nativeEvent.isComposing) {
                     e.preventDefault();
-                    if (items.length < LIMITS.items) add();
+                    if (!blank(item.text) && items.length < LIMITS.items) add();
                   }
                 }}
               />
@@ -156,7 +176,14 @@ export function CardsEditor({
       {items.length > 0 && (
         <div className="cards">
           {items.map((item, i) => (
-            <div key={item.id} className="use-case">
+            <div
+              key={item.id}
+              className="use-case"
+              onBlur={removeIfEmptyOnLeave(
+                () => blank(item.label) && blank(item.text),
+                () => set(items.filter((it) => it.id !== item.id)),
+              )}
+            >
               <div className="use-case-head">
                 <input
                   className="input-plain"
@@ -300,7 +327,13 @@ export function TableEditor({
             </thead>
             <tbody>
               {rows.map((row, r) => (
-                <tr key={row.id}>
+                <tr
+                  key={row.id}
+                  onBlur={removeIfEmptyOnLeave(
+                    () => Object.values(row.cells).every(blank),
+                    () => set(rows.filter((x) => x.id !== row.id)),
+                  )}
+                >
                   {columns.map((c, ci) => (
                     <td key={c.id}>
                       <textarea
