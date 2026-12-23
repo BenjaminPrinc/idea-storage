@@ -42,6 +42,17 @@ starten.
 
 ## Selbst hosten
 
+Mit dem fertigen Image (wird bei jedem Release gebaut, `linux/amd64`):
+
+```sh
+docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 ghcr.io/benjaminprinc/idea-storage:latest
+```
+
+Das Image gibt es erst ab dem nächsten Release nach v0.2.0. Mit `:0.3` oder `:0.3.0`
+bleibst du auf einer Version, `:latest` folgt dem neuesten Release.
+
+Oder selbst bauen:
+
 ```sh
 docker build -t ideastorage .
 docker run -d --restart unless-stopped -p 127.0.0.1:8000:8000 ideastorage
