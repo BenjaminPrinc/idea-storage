@@ -1,5 +1,5 @@
 # Build the app and bundle the server into one file.
-FROM denoland/deno:2.9.9 AS build
+FROM docker.io/denoland/deno:2.9.9 AS build
 WORKDIR /app
 COPY deno.json deno.lock ./
 RUN deno install --frozen
@@ -7,7 +7,7 @@ COPY . .
 RUN deno task build && deno bundle --platform deno --output server.js server/main.ts
 
 # The image only holds the Deno runtime, the bundled server and the static files.
-FROM denoland/deno:alpine-2.9.9
+FROM docker.io/denoland/deno:alpine-2.9.9
 WORKDIR /app
 COPY --from=build /app/server.js ./
 COPY --from=build /app/dist ./dist
